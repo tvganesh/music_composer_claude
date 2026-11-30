@@ -19,7 +19,7 @@ python3 -m music_composer.ui
 This opens the composer in your browser at http://127.0.0.1:8765. Press **Ctrl+C** in the terminal to stop it.
 
 - **Settings** (left): mood, key, scale, tempo, time signature, level, chord style, guide tracks,
-  song form and seed. Every change regenerates the song instantly. Picking a mood also sets its
+  phrasing, verse and chorus length, song form and seed. Every change regenerates the song instantly. Picking a mood also sets its
   suggested scale and tempo, which you can then change.
 - **Play** previews the song in the browser:
   - **Space** plays or pauses.
@@ -87,6 +87,28 @@ generator; every seed still gives the same song as before.
 Moods use their own chord library, so the **Level** only chooses between triads (Basic) and
 sevenths and colour chords (Intermediate and Advanced). Verse 2 still changes one chord.
 
+### Phrasing: question and answer
+
+Each verse and chorus is built from 4-bar phrases that work like a question and its answer:
+
+- The **question** (bars 1–4) plays the progression and ends open, usually on the V chord.
+- The **answer** (bars 5–8) starts the same way, squeezes the next chords into bar 7, and lands
+  on the home chord in bar 8. The melody does the same: same opening, then it ends on the tonic.
+
+```
+Question   | C     | Am    | F     | G       |      ends open
+Answer     | C     | Am    | F  G  | C       |      comes home
+```
+
+**Verse and chorus length** can be **8 bars** (one question and answer) or **16 bars** (two).
+In a 16-bar section the first answer lands softly (the melody ends on the 3rd or 5th), the
+second question climbs a little higher, and only the last answer lands fully on the tonic.
+16 bars suits faster tempos; at 140 BPM an 8-bar verse is over in 14 seconds.
+
+**Loop** is how songs were made before this was added: each 4-bar progression simply repeats,
+so a section never comes home until the Ending. Choose Loop to get back a song you made earlier
+from its seed; it gives exactly the same notes as before.
+
 ### Guide tracks: Bass and Drums
 
 Turn on **Bass** and/or **Drums** under *Guide tracks*. They follow the song's chords and
@@ -131,6 +153,8 @@ python3 -m music_composer --help
 | `--form` | Comma-separated list of sections: `intro, verse, chorus, verse2, chorus2, ending` |
 | `--chord-style` | `chords` (default; Chords only), `block` (With bass) or `arpeggio`. The older name `block-no-root` still works and means `chords`. |
 | `--mood` | `none` (default), `happy`, `sad`, `angry` or `eerie`. Without `--scale` or `--tempo`, the mood's suggested ones are used. |
+| `--phrasing` | `answer` (default): 4-bar questions and answers that land on the home chord. `loop`: repeat each progression, as before; use it to reproduce an older song from its seed. |
+| `--section-bars` | `8` (default) or `16` bars per verse and chorus |
 | `--bass`, `--drums` | Add the Bass and/or Drums guide track |
 | `--out` | Output folder (default `./output`) |
 
@@ -147,23 +171,26 @@ Each run writes three files to the output folder:
 
 ## How the melody is written
 
-Each section is made of 2-bar phrases:
+Each section is made of 2-bar phrases. With question-and-answer phrasing (the default):
 
 | Section | Phrase plan |
 |---|---|
 | Intro | A sparse preview of the chorus hook's shape, ending open |
-| Verse | **A A′ B A′**. A′ starts like A but ends with a cadence. B gives contrast and rises toward the chorus. |
-| Chorus | **H H′ C H′**. H is the hook: higher, busier, often repeating its rhythm. |
+| Verse | **A B ‖ A B′**. The question (A B) ends on an open note; the answer starts with the same A and B′ lands on the tonic. |
+| Chorus | **H C ‖ H C′**. H is the hook: higher, busier, often repeating its rhythm. It opens both halves. |
 | Verse 2 | The verse phrases with small ornaments, over the Verse 2 chords (one borrowed chord at Intermediate and Advanced) |
 | Chorus 2 | The chorus again, unchanged, so the hook sticks |
 | Ending | The hook, then a cadence that lands on the tonic and rings out |
+
+With **Loop** phrasing the verse is **A A′ B A′** and the chorus **H H′ C H′**, as before.
 
 Pitch rules:
 
 - Strong beats and long notes are chord tones.
 - In-between notes move by scale step. A non-chord tone is always left by step.
 - After a leap, the line steps back the other way.
-- Phrase endings land on stable notes: an open chord tone mid-section, the tonic at the end.
+- Phrase endings land on stable notes: an open chord tone after a question, the tonic at the end
+  of an answer.
 - The scale follows each chord, so you get G♯ rather than G over E major in A minor.
 
 ## In Logic Pro (11 or later)
@@ -204,7 +231,7 @@ Pitch rules:
 | Module | Role |
 |---|---|
 | `theory.py` | Keys, scales and correct note spelling. Builds chords from Roman numerals (`I`, `vi`, `V7`, `bVI`, `V7/vi`, `#iv°7`, `Isus4` …). |
-| `progressions.py` | Progression library by level, mode and section, plus the Verse 2 substitution rules (diatonic and modal interchange) |
+| `progressions.py` | Progression library by level, mode and section, the Verse 2 substitution rules (diatonic and modal interchange), and the answer phrase built from a progression |
 | `moods.py` | Moods: each mood's progressions and Verse 2 substitutions, melody style, chord loudness, bass and drum styles, and suggested scale and tempo |
 | `groove.py` | Bass and Drums guide tracks |
 | `voicing.py` | Picks the close-position voicing that moves least from the previous chord, and adds the left-hand root. 9th chords leave the root to the left hand (Am9 → A + C E G B). |
@@ -229,4 +256,6 @@ python3 -m unittest discover -s tests -t .
 4. ✅ Advanced level: modal interchange, secondary dominants, diminished passing chords, Neapolitan, Picardy third
 5. ✅ Web UI with preview playback
 6. ✅ Moods, and Bass and Drums guide tracks
-7. Polish: more melody rhythms, modes (Dorian, Phrygian, Lydian) as scales, and an optional bridge
+7. ✅ Question-and-answer phrasing; 8- or 16-bar verses and choruses
+8. A chorus that contrasts with the verse: its own rhythm, range, chords and accompaniment
+9. Polish: more melody rhythms, modes (Dorian, Phrygian, Lydian) as scales, and an optional bridge

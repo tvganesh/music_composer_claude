@@ -22,7 +22,12 @@ def file_stem(song) -> str:
     extras = "".join(f"_{name.lower()}" for name in ("Bass", "Drums") if song.has_track(name))
     return (f"{song.key.tonic.replace('#', 's')}_{song.key.mode}_{song.tempo}bpm_"
             f"{ts.num}-{ts.den}_{song.level}{mood}_seed{song.seed}"
-            + ("" if song.chord_style == "chords" else f"_{song.chord_style}") + extras)
+            + ("" if song.chord_style == "chords" else f"_{song.chord_style}")
+            + ("_loop" if song.phrasing == "loop" else "")
+            + ("" if song.section_bars == 8 else f"_{song.section_bars}bars") + extras)
+
+
+PHRASING_LABELS = {"answer": "question & answer", "loop": "loop"}
 
 
 def chord_sheet(song) -> str:
@@ -30,7 +35,7 @@ def chord_sheet(song) -> str:
     lines = [
         f"Key: {song.key.name} | Tempo: {song.tempo} BPM | Time: {song.timesig.label} | "
         f"Level: {song.level}" + (f" | Mood: {_mood_label(song)}" if _mood_label(song) else "")
-        + f" | Seed: {song.seed}",
+        + f" | Phrasing: {PHRASING_LABELS[song.phrasing]} | Seed: {song.seed}",
         "Form: " + " -> ".join(f"{s.label} ({s.bars:g} bars)" for s in song.sections),
         "",
     ]
@@ -56,6 +61,7 @@ def song_json(song) -> str:
     data = {
         "key": song.key.tonic, "scale": song.key.mode, "tempo": song.tempo,
         "time_signature": song.timesig.label, "level": song.level, "mood": song.mood, "seed": song.seed,
+        "phrasing": song.phrasing, "section_bars": song.section_bars,
         "tracks": [t.name for t in song.tracks],
         "sections": [
             {

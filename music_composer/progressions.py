@@ -154,6 +154,45 @@ def substitute(prog: list, table: dict, rng: random.Random, keep_resolutions: bo
     return new
 
 
+def is_tonic(token: str) -> bool:
+    """'I', 'i7', 'Imaj9', 'Isus4' are the home chord; 'IV', 'iii', 'bII', 'V7/ii' are not."""
+    return re.match(r"[Ii](?![IiVv])", token) is not None and "/" not in token
+
+
+# Chords that lead convincingly into the home chord at the end of an answer phrase.
+_CADENTIAL = {"V", "VII", "#VII", "bVII", "IV", "#IV", "II", "bII"}
+
+
+def home_chords(verse: list, mode: str, rich: bool) -> tuple:
+    """(tonic, dominant) tokens for answer phrases: the verse's own opening tonic
+    (keeping its colour, e.g. i7 or Imaj9) unless it is a sus chord, and V or V7."""
+    first = verse[0][0]
+    tonic = first if is_tonic(first) and "sus" not in first else ("I" if mode == "major" else "i")
+    return tonic, "V7" if rich else "V"
+
+
+def answer_phrase(prog: list, tonic: str, dominant: str) -> list:
+    """The 'answer' to a 4-bar progression: the same first two bars, the next
+    chords squeezed into bar 3, and the home chord in bar 4.
+        I vi IV V   ->  I vi IV:0.5 V:0.5 I
+        IV V iii vi ->  IV V iii:0.5 V:0.5 I   (vi doesn't lead home, so V does)
+    A progression that already ends on the home chord answers itself."""
+    last = prog[-1][0]
+    if is_tonic(last):
+        return list(prog)
+    pre = last if "/" not in last and _degree(last) in _CADENTIAL else dominant
+    head, t, third = [], 0.0, None
+    for roman, bars in prog:
+        if t < 2 - 1e-9:
+            head.append((roman, min(bars, 2 - t)))
+        if third is None and t + bars > 2 + 1e-9:
+            third = roman  # the chord sounding at the start of bar 3
+        t += bars
+    third = third or pre
+    bar3 = [(pre, 1.0)] if third == pre else [(third, 0.5), (pre, 0.5)]
+    return head + bar3 + [(tonic, 1.0)]
+
+
 def fill_bars(prog: list, bars: float) -> list:
     """Repeat a progression until it covers `bars` bars (truncating the last chord)."""
     out, total = [], 0.0

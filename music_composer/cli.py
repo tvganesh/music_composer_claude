@@ -8,7 +8,8 @@ from __future__ import annotations
 import argparse
 from pathlib import Path
 
-from .arranger import CHORD_STYLES, DEFAULT_CHORD_STYLE, DEFAULT_FORM, SECTION_KINDS, STYLE_ALIASES, compose
+from .arranger import (CHORD_STYLES, DEFAULT_CHORD_STYLE, DEFAULT_FORM, DEFAULT_PHRASING, PHRASINGS, SECTION_KINDS,
+                       SECTION_LENGTHS, STYLE_ALIASES, compose)
 from .midi_export import write_midi
 from .moods import MOOD_IDS, MOODS, NONE
 from .progressions import LEVELS
@@ -43,6 +44,12 @@ def build_parser() -> argparse.ArgumentParser:
                    help="shapes chords, melody and groove: " + "; ".join(
                        f"{k}: {MOODS[k]['scale'] or 'any'} scale, {MOODS[k]['tempo'] or 100} BPM"
                        for k in MOOD_IDS if k != NONE) + " (default none)")
+    p.add_argument("--phrasing", choices=PHRASINGS, default=DEFAULT_PHRASING,
+                   help="answer: verses and choruses as 4-bar questions and answers that land on the home "
+                        "chord (default); loop: repeat each 4-bar progression, as songs were made before "
+                        "(use it to reproduce an older song from its seed)")
+    p.add_argument("--section-bars", type=int, choices=SECTION_LENGTHS, default=8,
+                   help="bars in each verse and chorus (default 8; 16 suits faster tempos)")
     p.add_argument("--bass", action="store_true", help="add a Bass guide track")
     p.add_argument("--drums", action="store_true", help="add a Drums guide track (GM drum map, channel 10)")
     p.add_argument("--out", default="output", help="output folder (default ./output)")
@@ -67,7 +74,7 @@ def main(argv=None) -> int:
         ts = TimeSig.parse(args.time)
         form = tuple(s.strip().lower() for s in args.form.split(",") if s.strip())
         song = compose(key, args.tempo, ts, args.level, args.seed, form, args.chord_style, args.mood,
-                       args.bass, args.drums)
+                       args.bass, args.drums, args.phrasing, args.section_bars)
     except ValueError as e:
         parser.error(str(e))
 

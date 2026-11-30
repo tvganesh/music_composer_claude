@@ -9,6 +9,13 @@ Every section is built from 2-bar units:
   Chorus 2 the chorus again (repetition is what makes a hook stick)
   Ending   the hook, then a cadence that lands on the tonic and rings
 
+With "answer" phrasing (the default) verses and choruses are periods instead:
+  Verse    A  B | A  B'      question (open ending) | answer (same start, lands home)
+  Chorus   H  C | H  C'
+16-bar sections are two periods: the first answer lands softly (on the 3rd or 5th),
+the second phrase pair uses varied motifs and sits a little higher, and only the
+last answer lands on the tonic. "loop" phrasing keeps the plans above.
+
 Pitch rules:
   * notes on strong beats, and long notes, are chord tones
   * other notes move by scale step along the motif's contour (its up/down shape)
@@ -210,7 +217,12 @@ def _split_units(bars: float) -> list:
     return units or [1]
 
 
-def _plan(kind: str, n: int) -> list:
+def _plan(kind: str, n: int, phrasing: str = "loop") -> list:
+    if phrasing == "answer" and kind not in ("intro", "ending"):
+        pair = ("A", "B") if kind in ("verse", "verse2") else ("H", "C")
+        plan = [(pair[i % 2], ("full" if i == n - 1 else "half") if i % 2 else None) for i in range(n)]
+        plan[-1] = (plan[-1][0], "full")
+        return plan
     template = PLANS[kind]
     if n == len(template):
         return list(template)
@@ -224,7 +236,7 @@ def _plan(kind: str, n: int) -> list:
 
 
 def generate_melody(sections: list, key: Key, ts: TimeSig, rng: random.Random,
-                    style: MelodyStyle = DEFAULT_STYLE) -> list:
+                    style: MelodyStyle = DEFAULT_STYLE, phrasing: str = "loop") -> list:
     """Returns (start, duration, pitch, velocity) tuples for the whole song."""
     cells = rhythm_cells(ts)
     bar_q = ts.bar_quarters
@@ -241,6 +253,12 @@ def generate_melody(sections: list, key: Key, ts: TimeSig, rng: random.Random,
         "END": Motif([rng.choice(cells["medium"])], [(0.0, bar_q, False)], _contour(rng, "fall", weights=w)),
     }
     verse2_motifs = {"A": _ornament(motifs["A"], rng), "B": _ornament(motifs["B"], rng)}
+    # The second period of a 16-bar section: varied motifs (the chorus keeps its hook as it is).
+    second = {}
+    if phrasing == "answer":  # drawn only here, so "loop" songs stay exactly as they were
+        second = {"verse": verse2_motifs, "verse2": verse2_motifs,
+                  "chorus": {"C": _ornament(motifs["C"], rng)}}
+        second["chorus2"] = second["chorus"]
 
     slots = [(sl.start, sl.chord) for sec in sections for sl in sec.slots]
     starts = [s for s, _ in slots]
@@ -253,10 +271,15 @@ def generate_melody(sections: list, key: Key, ts: TimeSig, rng: random.Random,
     out = []
     for sec in sections:
         units = _split_units(sec.bars)
+        n = len(units)
         t = sec.start
-        for (label, cadence), unit_bars in zip(_plan(sec.kind, len(units)), units):
+        for i, ((label, cadence), unit_bars) in enumerate(zip(_plan(sec.kind, n, phrasing), units)):
             motif = verse2_motifs.get(label, motifs[label]) if sec.kind == "verse2" else motifs[label]
-            center = ref + REGISTER[sec.kind] + UNIT_LIFT[label] + style.register_shift
+            lift = 0
+            if second and n >= 8 and i >= n // 2:
+                motif = second.get(sec.kind, {}).get(label, motif)
+                lift = 2 if i < 3 * n // 4 else 0  # the second question climbs a little
+            center = ref + REGISTER[sec.kind] + UNIT_LIFT[label] + style.register_shift + lift
             events = _unit_events(motif, unit_bars, bar_q, cadence)
             for start, dur, pitch, strong in _realize(events, t, chord_at, key, ts, lo, hi,
                                                       center, motif.contour, cadence, rng):

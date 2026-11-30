@@ -10,6 +10,11 @@ renders the parts:
 A mood (moods.py) swaps in its own progressions, melody style and groove;
 mood "none" is the original behaviour.
 
+Phrasing: "answer" (default) builds verses and choruses from 4-bar question and
+answer phrases: the question keeps its progression and ends open, the answer
+starts the same way and lands on the home chord. "loop" repeats each 4-bar
+progression, as songs did before (same seed, same song).
+
 Times are in quarter notes from the start of the song.
 """
 from __future__ import annotations
@@ -20,14 +25,17 @@ from dataclasses import dataclass, field
 from .groove import bass_part, drum_part
 from .melody import generate_melody
 from .moods import MOODS, NONE, check_mood, mood_progressions, mood_substitutions
-from .progressions import (MODAL_LEVELS, MODAL_SUBSTITUTIONS, PROGRESSIONS, SUBSTITUTIONS, fill_bars,
-                           parse_progression, substitute)
+from .progressions import (MODAL_LEVELS, MODAL_SUBSTITUTIONS, PROGRESSIONS, SUBSTITUTIONS, answer_phrase,
+                           fill_bars, home_chords, parse_progression, substitute)
 from .rhythm import TimeSig, arpeggio_pattern
 from .theory import Chord, Key, parse_roman
 from .voicing import left_hand_root, voice_chord, voice_root_position
 
 SECTION_KINDS = ("intro", "verse", "chorus", "verse2", "chorus2", "ending")
 SECTION_BARS = {"intro": 4, "verse": 8, "chorus": 8, "verse2": 8, "chorus2": 8}  # ending: its progression
+SECTION_LENGTHS = (8, 16)  # bars in each verse and chorus
+PHRASINGS = ("answer", "loop")
+DEFAULT_PHRASING = "answer"
 LABELS = {"intro": "Intro", "verse": "Verse 1", "chorus": "Chorus", "verse2": "Verse 2",
           "chorus2": "Chorus 2", "ending": "Ending"}
 DEFAULT_FORM = ("intro", "verse", "chorus", "verse2", "ending")
@@ -81,6 +89,8 @@ class Song:
     tracks: list
     chord_style: str = DEFAULT_CHORD_STYLE
     mood: str = NONE
+    phrasing: str = DEFAULT_PHRASING
+    section_bars: int = 8
 
     @property
     def total_quarters(self) -> float:
@@ -95,28 +105,47 @@ class Song:
 
 
 def _section_plan(kind: str, progs: dict, subs: dict, rng: random.Random, modal: dict = None,
-                  modal_rng: random.Random = None) -> list:
-    if kind in ("intro", "verse"):
-        return fill_bars(progs[kind], SECTION_BARS[kind])
+                  modal_rng: random.Random = None, phrasing: str = "loop", bars: int = 8,
+                  home: tuple = ("I", "V")) -> list:
+    if kind == "intro":
+        return fill_bars(progs["intro"], SECTION_BARS["intro"])
+    if kind == "ending":
+        return list(progs["ending"])
     if kind == "verse2":
-        # First half as before, second half with one chord changed.
-        half = SECTION_BARS["verse2"] / 2
+        # The second half changes one chord, so it sounds familiar but not identical.
         varied = substitute(progs["verse"], subs, rng)  # always drawn, so the song's random stream stays put
         if modal:
             borrowed = substitute(progs["verse"], modal, modal_rng, keep_resolutions=True)
             if borrowed != progs["verse"]:
                 varied = borrowed
-        return fill_bars(progs["verse"], half) + fill_bars(varied, half)
-    if kind in ("chorus", "chorus2"):
-        return fill_bars(progs["chorus"], SECTION_BARS[kind])
-    return list(progs["ending"])
+        base, alt = progs["verse"], varied
+    else:
+        base = alt = progs["verse" if kind == "verse" else "chorus"]
+    if phrasing == "loop":
+        if kind == "verse2":
+            return fill_bars(base, bars / 2) + fill_bars(alt, bars / 2)
+        return fill_bars(base, bars)
+    # Question and answer: 4-bar phrases, alternately open and closed.
+    phrases = bars // 4
+    if phrases == 2 and alt != base and answer_phrase(alt, *home) == answer_phrase(base, *home):
+        return list(alt) + answer_phrase(base, *home)  # the changed chord isn't in the answer: vary the question
+    out = []
+    for i in range(phrases):
+        prog = alt if i >= phrases // 2 else base
+        out += list(prog) if i % 2 == 0 else answer_phrase(prog, *home)
+    return out
 
 
 def compose(key: Key, tempo: int, timesig: TimeSig, level: str = "basic", seed: int = None,
             form=DEFAULT_FORM, chord_style: str = DEFAULT_CHORD_STYLE, mood: str = NONE,
-            bass: bool = False, drums: bool = False) -> Song:
+            bass: bool = False, drums: bool = False, phrasing: str = DEFAULT_PHRASING,
+            section_bars: int = 8) -> Song:
     chord_style = STYLE_ALIASES.get(chord_style, chord_style)
     mood = check_mood(mood)
+    if phrasing not in PHRASINGS:
+        raise ValueError(f"Unknown phrasing {phrasing!r}; use one of {', '.join(PHRASINGS)}")
+    if section_bars not in SECTION_LENGTHS:
+        raise ValueError(f"Verses and choruses can be {' or '.join(map(str, SECTION_LENGTHS))} bars long")
     if level not in PROGRESSIONS:
         raise ValueError(f"Level {level!r} is not available yet; choose from {', '.join(PROGRESSIONS)}")
     if chord_style not in CHORD_STYLES:
@@ -140,11 +169,12 @@ def compose(key: Key, tempo: int, timesig: TimeSig, level: str = "basic", seed: 
         # Modal interchange uses its own random stream, so adding it didn't change any song's melody.
         modal = MODAL_SUBSTITUTIONS[key.mode] if level in MODAL_LEVELS else None
     modal_rng = random.Random(f"modal-{seed}")
+    home = home_chords(progs["verse"], key.mode, level != "basic")
 
     bar_q = timesig.bar_quarters
     sections, t = [], 0.0
     for kind in form:
-        plan = _section_plan(kind, progs, subs, rng, modal, modal_rng)
+        plan = _section_plan(kind, progs, subs, rng, modal, modal_rng, phrasing, section_bars, home)
         section = Section(kind, LABELS[kind], t, sum(b for _, b in plan))
         for roman, bars in plan:
             section.slots.append(ChordSlot(parse_roman(roman, key), t, bars * bar_q))
@@ -155,7 +185,7 @@ def compose(key: Key, tempo: int, timesig: TimeSig, level: str = "basic", seed: 
     # adding the guide tracks never changes the melody or the chords.
     melody_rng, chords_rng = random.Random(rng.randrange(2**32)), random.Random(rng.randrange(2**32))
     m = MOODS[mood]
-    melody = [Note(*n) for n in generate_melody(sections, key, timesig, melody_rng, m["melody"])]
+    melody = [Note(*n) for n in generate_melody(sections, key, timesig, melody_rng, m["melody"], phrasing)]
     chords = _chords_part(sections, timesig, chord_style, chords_rng, m["chord_velocity"])
     tracks = [Track("Melody", 0, 0, melody), Track("Chords", 1, 0, chords)]
     if bass:
@@ -164,7 +194,7 @@ def compose(key: Key, tempo: int, timesig: TimeSig, level: str = "basic", seed: 
     if drums:
         notes = drum_part(sections, timesig, m["drums"], random.Random(f"drums-{seed}"))
         tracks.append(Track("Drums", 9, 0, [Note(*n) for n in notes]))  # channel 10: GM drums
-    return Song(key, tempo, timesig, level, seed, sections, tracks, chord_style, mood)
+    return Song(key, tempo, timesig, level, seed, sections, tracks, chord_style, mood, phrasing, section_bars)
 
 
 def _chords_part(sections: list, ts: TimeSig, style: str, rng: random.Random, velocity_shift: int = 0) -> list:

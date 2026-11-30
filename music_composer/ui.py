@@ -18,7 +18,8 @@ from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
-from .arranger import CHORD_STYLES, DEFAULT_CHORD_STYLE, DEFAULT_FORM, LABELS, SECTION_KINDS, STYLE_ALIASES, compose
+from .arranger import (CHORD_STYLES, DEFAULT_CHORD_STYLE, DEFAULT_FORM, DEFAULT_PHRASING, LABELS, PHRASINGS,
+                       SECTION_KINDS, SECTION_LENGTHS, STYLE_ALIASES, compose)
 from .midi_export import song_to_midi
 from .moods import MOOD_IDS, MOODS, check_mood
 from .progressions import LEVEL_INFO, LEVELS
@@ -50,6 +51,17 @@ OPTIONS = {
     "moods": [{"id": k, "label": MOODS[k]["label"], "hint": MOODS[k]["hint"],
                "scale": MOODS[k]["scale"], "tempo": MOODS[k]["tempo"]} for k in MOOD_IDS],
     "guide_tracks": [{"id": "bass", "label": "Bass"}, {"id": "drums", "label": "Drums"}],
+    "phrasings": [
+        {"id": "answer", "label": "Question & answer",
+         "hint": "Each verse and chorus asks a 4-bar musical question that ends open, then answers it: "
+                 "the answer starts the same way and lands on the home chord."},
+        {"id": "loop", "label": "Loop",
+         "hint": "Each 4-bar progression repeats without coming home, as songs were made before. "
+                 "Use it to get back an older song from its seed."},
+    ],
+    "default_phrasing": DEFAULT_PHRASING,
+    "section_lengths": list(SECTION_LENGTHS),
+    "default_section_bars": 8,
     "tempo": {"min": 40, "max": 220, "default": 100},
 }
 
@@ -87,7 +99,13 @@ def build_song(params: dict):
     if style not in CHORD_STYLES:
         raise ValueError(f"Unknown chord style {style!r}")
     mood = check_mood(params.get("mood"))
-    extras = {}
+    phrasing = str(params.get("phrasing", DEFAULT_PHRASING))
+    if phrasing not in PHRASINGS:
+        raise ValueError(f"Unknown phrasing {phrasing!r}")
+    section_bars = params.get("section_bars", 8)
+    if type(section_bars) is not int or section_bars not in SECTION_LENGTHS:
+        raise ValueError("Verses and choruses can be 8 or 16 bars long")
+    extras = {"phrasing": phrasing, "section_bars": section_bars}
     for name in ("bass", "drums"):
         value = params.get(name, False)
         if not isinstance(value, bool):
@@ -110,6 +128,8 @@ def song_payload(song) -> dict:
         "level": song.level,
         "chord_style": song.chord_style,
         "mood": song.mood,
+        "phrasing": song.phrasing,
+        "section_bars": song.section_bars,
         "filename": file_stem(song) + ".mid",
         "sections": [
             {"kind": sec.kind, "label": sec.label, "start": sec.start, "bars": sec.bars,

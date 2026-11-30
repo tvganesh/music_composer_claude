@@ -41,11 +41,12 @@ function saveSettings() {
 }
 
 /* Settings can come in the link, e.g. /?key=D&scale=minor&tempo=92&time=6/8&seed=7
-   (also level, style, mood, bass=1, drums=1, form=intro,verse,chorus). They override the saved settings. */
+   (also level, style, mood, phrasing, bars=16, bass=1, drums=1, form=intro,verse,chorus).
+   They override the saved settings. */
 function linkParams() {
   const q = new URLSearchParams(location.search);
   const out = {};
-  for (const [name, field] of [["key", "key"], ["scale", "scale"], ["time", "time"], ["level", "level"], ["style", "chord_style"], ["mood", "mood"]]) {
+  for (const [name, field] of [["key", "key"], ["scale", "scale"], ["time", "time"], ["level", "level"], ["style", "chord_style"], ["mood", "mood"], ["phrasing", "phrasing"]]) {
     if (q.has(name)) out[field] = q.get(name);
   }
   for (const name of ["bass", "drums"]) {
@@ -58,6 +59,7 @@ function linkParams() {
   for (const name of ["tempo", "seed"]) {
     if (q.has(name)) out[name] = parseInt(q.get(name), 10);
   }
+  if (q.has("bars")) out.section_bars = parseInt(q.get("bars"), 10);
   if (q.has("form")) out.form = q.get("form").split(",").map((x) => x.trim());
   if (out.chord_style) out.v = 2;
   return out;
@@ -72,6 +74,7 @@ function initialParams(stored) {
   const sections = OPTS.sections.map((s) => s.id);
   const form = Array.isArray(stored.form) ? stored.form.filter((k) => sections.includes(k)) : [];
   const moods = (OPTS.moods || []).map((m) => m.id);
+  const phrasings = OPTS.phrasings.map((p) => p.id);
   return {
     mood: ok(stored.mood, moods) ? stored.mood : "none",
     key: ok(stored.key, OPTS.keys) ? stored.key : "C",
@@ -84,6 +87,8 @@ function initialParams(stored) {
     seed: Number.isInteger(stored.seed) ? stored.seed : null,
     bass: stored.bass === true,
     drums: stored.drums === true,
+    phrasing: ok(stored.phrasing, phrasings) ? stored.phrasing : OPTS.default_phrasing,
+    section_bars: ok(stored.section_bars, OPTS.section_lengths) ? stored.section_bars : OPTS.default_section_bars,
     v: 2,
   };
 }
@@ -223,6 +228,14 @@ function buildControls() {
   });
   $("styleHint").textContent = STYLE_HINTS[params.chord_style];
 
+  segmented($("phrasing"), OPTS.phrasings, params.phrasing, (v) => {
+    params.phrasing = v; showPhrasingHint(); compose();
+  });
+  showPhrasingHint();
+
+  segmented($("sectionBars"), OPTS.section_lengths.map((n) => ({ id: n, label: `${n} bars` })),
+    params.section_bars, (v) => { params.section_bars = v; compose(); });
+
   buildFormChips();
   buildGuideChips();
 
@@ -233,6 +246,11 @@ function buildControls() {
     compose();
   });
   $("newSong").addEventListener("click", () => { params.seed = null; compose(); });
+}
+
+function showPhrasingHint() {
+  const p = OPTS.phrasings.find((x) => x.id === params.phrasing);
+  $("phrasingHint").textContent = p ? p.hint : "";
 }
 
 function showMoodHint() {
@@ -292,6 +310,7 @@ function renderMeta() {
   $("songMeta").innerHTML =
     `<strong>${song.key}</strong> · ${song.time} · ${params.tempo} BPM · ` +
     (song.mood && song.mood !== "none" ? `${song.mood} · ` : "") +
+    (song.phrasing === "loop" ? "loop · " : "") +
     `${song.sections.length} sections · seed <strong>${song.seed}</strong>`;
 }
 
