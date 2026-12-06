@@ -6,6 +6,7 @@ renders the parts:
           see _chords_part)
   Bass    optional guide track (see groove.py)
   Drums   optional guide track, General MIDI drum map on channel 10
+  Riff    optional 2-bar guitar riff in the intro, verses and ending (see groove.py)
 
 A mood (moods.py) swaps in its own progressions, melody style and groove;
 mood "none" is the original behaviour.
@@ -22,7 +23,7 @@ from __future__ import annotations
 import random
 from dataclasses import dataclass, field
 
-from .groove import bass_part, drum_part
+from .groove import bass_part, drum_part, riff_part
 from .melody import generate_melody
 from .moods import MOODS, NONE, check_mood, mood_progressions, mood_substitutions
 from .progressions import (MODAL_LEVELS, MODAL_SUBSTITUTIONS, PROGRESSIONS, SUBSTITUTIONS, answer_phrase,
@@ -40,7 +41,8 @@ LABELS = {"intro": "Intro", "verse": "Verse 1", "chorus": "Chorus", "verse2": "V
           "chorus2": "Chorus 2", "ending": "Ending"}
 DEFAULT_FORM = ("intro", "verse", "chorus", "verse2", "ending")
 CHORD_VELOCITY = {"intro": 60, "verse": 66, "verse2": 68, "chorus": 78, "chorus2": 80, "ending": 70}
-CHORD_STYLES = ("chords", "block", "arpeggio")
+CHORD_STYLES = ("chords", "block", "arpeggio", "power")
+POWER_LOW = 40  # power chord roots sit in E2..D#3, where a guitar plays them
 DEFAULT_CHORD_STYLE = "chords"
 STYLE_ALIASES = {"block-no-root": "chords"}  # older name for "chords"
 EPS = 1e-6
@@ -139,7 +141,7 @@ def _section_plan(kind: str, progs: dict, subs: dict, rng: random.Random, modal:
 def compose(key: Key, tempo: int, timesig: TimeSig, level: str = "basic", seed: int = None,
             form=DEFAULT_FORM, chord_style: str = DEFAULT_CHORD_STYLE, mood: str = NONE,
             bass: bool = False, drums: bool = False, phrasing: str = DEFAULT_PHRASING,
-            section_bars: int = 8) -> Song:
+            section_bars: int = 8, riff: bool = False) -> Song:
     chord_style = STYLE_ALIASES.get(chord_style, chord_style)
     mood = check_mood(mood)
     if phrasing not in PHRASINGS:
@@ -182,7 +184,7 @@ def compose(key: Key, tempo: int, timesig: TimeSig, level: str = "basic", seed: 
         sections.append(section)
 
     # Separate random streams, so changing the chord style never changes the melody, and
-    # adding the guide tracks never changes the melody or the chords.
+    # adding the guide tracks or the riff never changes the melody or the chords.
     melody_rng, chords_rng = random.Random(rng.randrange(2**32)), random.Random(rng.randrange(2**32))
     m = MOODS[mood]
     melody = [Note(*n) for n in generate_melody(sections, key, timesig, melody_rng, m["melody"], phrasing)]
@@ -194,6 +196,9 @@ def compose(key: Key, tempo: int, timesig: TimeSig, level: str = "basic", seed: 
     if drums:
         notes = drum_part(sections, timesig, m["drums"], random.Random(f"drums-{seed}"))
         tracks.append(Track("Drums", 9, 0, [Note(*n) for n in notes]))  # channel 10: GM drums
+    if riff:
+        notes = riff_part(sections, key, timesig, random.Random(f"riff-{seed}"), m["chord_velocity"])
+        tracks.append(Track("Riff", 3, m["riff_program"], [Note(*n) for n in notes]))
     return Song(key, tempo, timesig, level, seed, sections, tracks, chord_style, mood, phrasing, section_bars)
 
 
@@ -202,7 +207,10 @@ def _chords_part(sections: list, ts: TimeSig, style: str, rng: random.Random, ve
                  Arpeggiator and chord detection handle best (default)
        block     root in the left hand + a voice-led right-hand chord
        arpeggio  root held in the left hand + the right-hand chord broken into eighths
+       power     root, fifth and octave (no third) in eighth-note rhythm (see _power_part)
     The final chord is always a held chord so the song ends cleanly."""
+    if style == "power":
+        return _power_part(sections, ts, rng, velocity_shift)
     notes, previous = [], None
     all_slots = [(sec, slot) for sec in sections for slot in sec.slots]
 
@@ -236,4 +244,53 @@ def _chords_part(sections: list, ts: TimeSig, style: str, rng: random.Random, ve
         else:
             for pitch in voicing:
                 add(slot.start, dur, pitch, base)
+    return notes
+
+
+def power_chord(chord: Chord) -> list:
+    """Root, fifth and octave: the chord a distorted guitar plays. Without the third
+    it stays clear under distortion (a diminished chord keeps its flat fifth)."""
+    root = POWER_LOW + (chord.root_pc - POWER_LOW) % 12
+    return [root, root + chord.fifth_interval, root + 12]
+
+
+def _power_part(sections: list, ts: TimeSig, rng: random.Random, velocity_shift: int) -> list:
+    """Power chords on an eighth-note grid, like a rock rhythm guitar:
+       intro    one ringing hit on each beat
+       verses   palm-muted chugs: short notes on every beat and most off-beats, in a
+                pattern drawn once per song so it repeats like a riff
+       choruses and ending  open eighths, accented on the beat
+    Every chord change is struck, and the final chord rings."""
+    step = ts.group_quarters / (3 if ts.compound else 2)
+    per_bar = max(1, int(round(ts.bar_quarters / step)))
+    per_group = max(1, int(round(ts.group_quarters / step)))
+    chug = [k % per_group == 0 or rng.random() < 0.75 for k in range(per_bar)]
+    notes = []
+    all_slots = [(sec, slot) for sec in sections for slot in sec.slots]
+
+    def hit(start, dur, chord, vel):
+        vel = max(1, min(127, vel + rng.randint(-3, 3)))
+        notes.extend(Note(start, dur, p, vel) for p in power_chord(chord))
+
+    for i, (sec, slot) in enumerate(all_slots):
+        base = CHORD_VELOCITY[sec.kind] + velocity_shift
+        end = slot.start + slot.length
+        if i == len(all_slots) - 1:
+            hit(slot.start, slot.length, slot.chord, base + 10)
+            continue
+        t = slot.start
+        while t < end - EPS:
+            k = int(round(t / step)) % per_bar
+            on_beat = k % per_group == 0
+            first = t < slot.start + EPS
+            if sec.kind == "intro":
+                if on_beat or first:
+                    ring = min(per_group * step - (k % per_group) * step, end - t)
+                    hit(t, ring * 0.96, slot.chord, base + (8 if k == 0 else 0))
+            elif sec.kind in ("verse", "verse2"):
+                if chug[k] or first:
+                    hit(t, min(step, end - t) * 0.45, slot.chord, base - 6 + (14 if on_beat else 0))
+            else:
+                hit(t, min(step, end - t) * 0.85, slot.chord, base + (10 if on_beat else -2))
+            t += step
     return notes

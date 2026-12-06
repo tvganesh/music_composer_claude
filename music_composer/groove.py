@@ -1,4 +1,4 @@
-"""Bass and Drums guide tracks.
+"""Bass and Drums guide tracks, and the Riff.
 
 These are reference parts so you can hear the groove while you write. They are
 easy to delete in Logic before you put Session Players on the song. Both follow
@@ -14,6 +14,8 @@ the song's chords and sections, and the mood picks their style (moods.py):
           halftime    kick on 1, cross-stick or snare on 3, soft hats or ride (sad)
           drive       kick on every beat (every eighth in the chorus), loud snare, tom fills (angry)
           ritual      floor tom and kick pulses, pedal hi-hat, low toms and ride bell (eerie)
+  riff    a 2-bar guitar riff that follows the chords in the intro, verses and ending
+          (riff_part; any mood, with the mood's guitar sound)
 
 The intro is lighter and the chorus fuller. The last bar of each section has a
 fill, the next section starts with a crash, and the final chord gets one hit.
@@ -281,4 +283,72 @@ def drum_part(sections: list, ts: TimeSig, style: str, rng: random.Random) -> li
     for (t, note), vel in sorted(loudest.items()):
         dur = min(1.5, bar) if note == CRASH else short
         out.append((t, dur, note, max(1, min(127, int(round(vel)) + rng.randint(-4, 4)))))
+    return out
+
+
+# ------------------------------------------------------------------ riff
+
+RIFF_LOW = 40  # the riff's root sits in E2..D#3, on a guitar's low strings
+RIFF_SECTIONS = ("intro", "verse", "verse2", "ending")  # the chorus drops it, so the chorus stands out
+RIFF_VELOCITY = {"intro": 90, "verse": 74, "verse2": 76, "ending": 88}
+# Short figures that end each riff bar, as scale steps from the chord's root
+# (2 = third, 3 = fourth, 4 = fifth, 7 = octave, -1 = the seventh below).
+RIFF_FIGURES = ((2, 3), (2, 3, 4), (3, 2), (4, 3, 2), (-1, -2), (6, 4), (7, 6, 4), (2, 3, 4, 3),
+                (-1, 0, 2), (4, 6, 7), (3, 4, 6), (-2, -1))
+
+
+def riff_cells(ts: TimeSig, rng: random.Random) -> list:
+    """Two one-bar cells over the eighth-note grid, a call and its reply. Each
+    position is None (a rest) or (scale steps from the root, open). Both bars
+    chug on the root the same way and end on a different short figure."""
+    step = ts.group_quarters / (3 if ts.compound else 2)
+    per_bar = max(1, int(round(ts.bar_quarters / step)))
+    per_group = max(1, int(round(ts.group_quarters / step)))
+    call, reply = rng.sample(RIFF_FIGURES, 2)
+    length = min(len(call), len(reply), max(1, per_bar // 2))
+    chug = [k % per_group == 0 or rng.random() < 0.7 for k in range(per_bar - length)]
+    return [[(0, False) if on else None for on in chug] + [(s, True) for s in fig[:length]]
+            for fig in (call, reply)]
+
+
+def _riff_pitch(key: Key, chord, steps: int) -> int:
+    root = RIFF_LOW + (chord.root_pc - RIFF_LOW) % 12
+    ladder = [p for p in range(root - 12, root + 25) if p % 12 in chord_scale(key, chord)]
+    i = ladder.index(root) + steps
+    return ladder[max(0, min(len(ladder) - 1, i))]
+
+
+def riff_part(sections: list, key: Key, ts: TimeSig, rng: random.Random, velocity_shift: int = 0) -> list:
+    """(start, duration, pitch, velocity) tuples for the Riff track: a 2-bar guitar
+    riff in the intro, the verses and the ending. It follows the chords: each
+    note is counted in scale steps from the root of the chord under it, so the
+    riff moves with the harmony like a guitarist's hand. Muted root chugs are
+    short and soft, the figure at the end of each bar is open and accented.
+    The song's final chord gets one ringing root."""
+    cells = riff_cells(ts, rng)
+    step = ts.group_quarters / (3 if ts.compound else 2)
+    bar = ts.bar_quarters
+    slots = [sl for sec in sections for sl in sec.slots]
+    final = slots[-1]
+    out = []
+    for sec in sections:
+        if sec.kind not in RIFF_SECTIONS:
+            continue
+        end = min(sec.start + sec.bars * bar, final.start)
+        t = sec.start
+        while t < end - EPS:
+            b = int((t - sec.start + EPS) // bar)
+            k = int(round((t - sec.start - b * bar) / step))
+            cell = cells[b % 2]
+            note = cell[k] if k < len(cell) else None
+            if note is not None:
+                steps, is_open = note
+                chord = next(sl.chord for sl in sec.slots if sl.start - EPS <= t < sl.start + sl.length - EPS)
+                vel = RIFF_VELOCITY[sec.kind] + velocity_shift + (10 if k == 0 else 6 if is_open else -4)
+                dur = min(step, end - t) * (0.9 if is_open else 0.45)
+                out.append((t, dur, _riff_pitch(key, chord, steps), max(1, min(127, vel + rng.randint(-3, 3)))))
+            t += step
+    if final in (sl for sec in sections if sec.kind in RIFF_SECTIONS for sl in sec.slots):
+        out.append((final.start, final.length, _riff_pitch(key, final.chord, 0),
+                    min(127, RIFF_VELOCITY["ending"] + velocity_shift + 6)))
     return out

@@ -44,13 +44,15 @@ OPTIONS = {
                for lvl in ("basic", "intermediate", "advanced")],
     "chord_styles": [{"id": "chords", "label": "Chords only"},
                      {"id": "block", "label": "With bass"},
-                     {"id": "arpeggio", "label": "Arpeggio"}],
+                     {"id": "arpeggio", "label": "Arpeggio"},
+                     {"id": "power", "label": "Power chords"}],
     "default_chord_style": DEFAULT_CHORD_STYLE,
     "sections": [{"id": k, "label": LABELS[k]} for k in SECTION_KINDS],
     "default_form": list(DEFAULT_FORM),
     "moods": [{"id": k, "label": MOODS[k]["label"], "hint": MOODS[k]["hint"],
                "scale": MOODS[k]["scale"], "tempo": MOODS[k]["tempo"]} for k in MOOD_IDS],
-    "guide_tracks": [{"id": "bass", "label": "Bass"}, {"id": "drums", "label": "Drums"}],
+    "guide_tracks": [{"id": "bass", "label": "Bass"}, {"id": "drums", "label": "Drums"},
+                     {"id": "riff", "label": "Riff"}],
     "phrasings": [
         {"id": "answer", "label": "Question & answer",
          "hint": "Each verse and chorus asks a 4-bar musical question that ends open, then answers it: "
@@ -106,7 +108,7 @@ def build_song(params: dict):
     if type(section_bars) is not int or section_bars not in SECTION_LENGTHS:
         raise ValueError("Verses and choruses can be 8 or 16 bars long")
     extras = {"phrasing": phrasing, "section_bars": section_bars}
-    for name in ("bass", "drums"):
+    for name in ("bass", "drums", "riff"):
         value = params.get(name, False)
         if not isinstance(value, bool):
             raise ValueError(f"{name.capitalize()} must be true or false")

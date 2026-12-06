@@ -14,10 +14,11 @@ const STYLE_HINTS = {
   "chords": "Held root-position chords, nothing else. Ready for Logic's Arpeggiator (MIDI FX slot on the Chords track) and for the Chord track.",
   "block": "Held chords plus a low root note in the left hand. Logic's Arpeggiator would include that low note, so use Chords only for arpeggios.",
   "arpeggio": "One fixed eighth-note pattern written into the MIDI. For Logic's own arpeggio styles, use Chords only instead.",
+  "power": "Root, fifth and octave (no third) in rock rhythm: ringing hits in the intro, palm-muted chugs in the verses, open eighths in the chorus. Put a distorted guitar or amp on the Chords track.",
 };
 const EPS = 1e-6;
-const TRACKS = ["Melody", "Chords", "Bass", "Drums"];
-const REVERB_SEND = { Melody: 1, Chords: 1, Bass: 0.15, Drums: 0.35 };
+const TRACKS = ["Melody", "Chords", "Bass", "Drums", "Riff"];
+const REVERB_SEND = { Melody: 1, Chords: 1, Bass: 0.15, Drums: 0.35, Riff: 0.3 };
 // General MIDI drum notes -> lane in the piano roll's drum strip (0 = bottom)
 const DRUM_LANE = { 36: 0, 41: 0, 45: 1, 47: 1, 50: 1, 37: 1, 38: 1, 39: 1, 42: 2, 44: 2, 46: 2, 49: 2, 51: 2, 53: 2 };
 
@@ -41,7 +42,7 @@ function saveSettings() {
 }
 
 /* Settings can come in the link, e.g. /?key=D&scale=minor&tempo=92&time=6/8&seed=7
-   (also level, style, mood, phrasing, bars=16, bass=1, drums=1, form=intro,verse,chorus).
+   (also level, style, mood, phrasing, bars=16, bass=1, drums=1, riff=1, form=intro,verse,chorus).
    They override the saved settings. */
 function linkParams() {
   const q = new URLSearchParams(location.search);
@@ -49,7 +50,7 @@ function linkParams() {
   for (const [name, field] of [["key", "key"], ["scale", "scale"], ["time", "time"], ["level", "level"], ["style", "chord_style"], ["mood", "mood"], ["phrasing", "phrasing"]]) {
     if (q.has(name)) out[field] = q.get(name);
   }
-  for (const name of ["bass", "drums"]) {
+  for (const name of ["bass", "drums", "riff"]) {
     if (q.has(name)) out[name] = ["", "1", "true", "yes", "on"].includes(q.get(name).toLowerCase());
   }
   // A mood in the link brings its suggested scale and tempo unless the link sets them too.
@@ -87,6 +88,7 @@ function initialParams(stored) {
     seed: Number.isInteger(stored.seed) ? stored.seed : null,
     bass: stored.bass === true,
     drums: stored.drums === true,
+    riff: stored.riff === true,
     phrasing: ok(stored.phrasing, phrasings) ? stored.phrasing : OPTS.default_phrasing,
     section_bars: ok(stored.section_bars, OPTS.section_lengths) ? stored.section_bars : OPTS.default_section_bars,
     v: 2,
@@ -120,7 +122,7 @@ async function compose() {
     if (seq !== composeSeq) return;
     song = data;
     params.seed = data.seed;
-    for (const name of ["Bass", "Drums"]) {
+    for (const name of ["Bass", "Drums", "Riff"]) {
       $(`track${name}`).closest("label").hidden = !song.tracks.some((t) => t.name === name);
     }
     $("seed").value = data.seed;
@@ -316,6 +318,16 @@ function renderMeta() {
 
 /* ------------------------------------------------------------ audio */
 
+/* A soft-clipping curve for the distorted guitar (higher k, more drive). */
+function makeDriveCurve(k) {
+  const n = 2048, c = new Float32Array(n);
+  for (let i = 0; i < n; i++) {
+    const x = (i / (n - 1)) * 2 - 1;
+    c[i] = Math.tanh(k * x) / Math.tanh(k);
+  }
+  return c;
+}
+
 function makeImpulse(ctx, seconds) {
   const rate = ctx.sampleRate, len = Math.floor(rate * seconds);
   const buf = ctx.createBuffer(2, len, rate);
@@ -504,18 +516,36 @@ class Player {
     const filt = ctx.createBiquadFilter();
     filt.type = "lowpass";
     const oscs = [];
+    let input = filt;  // the distorted guitar puts its amp in front of the filter
     const osc = (type, freq, gain) => {
       const o = ctx.createOscillator();
       o.type = type;
       o.frequency.value = freq;
-      if (gain === 1) o.connect(filt);
-      else { const g = ctx.createGain(); g.gain.value = gain; o.connect(g).connect(filt); }
+      if (gain === 1) o.connect(input);
+      else { const g = ctx.createGain(); g.gain.value = gain; o.connect(g).connect(input); }
       oscs.push(o);
     };
     let stopAt;
     const env = out.gain;
     env.setValueAtTime(0, t);
-    if (n.track === "Melody") {
+    if (n.track === "Riff" || (n.track === "Chords" && song.chord_style === "power")) {
+      // Distorted guitar: two detuned saws into a soft clipper, then a speaker-like low-pass.
+      const amp = ctx.createWaveShaper();
+      amp.curve = this.driveCurve || (this.driveCurve = makeDriveCurve(24));
+      amp.oversample = "2x";
+      amp.connect(filt);
+      input = amp;
+      const muted = dur < 0.35 * this.spq;  // palm-muted chug (under an eighth): darker and shorter
+      filt.frequency.value = muted ? 1300 : 2600;
+      filt.Q.value = 0.8;
+      osc("sawtooth", f * 0.997, 0.5);
+      osc("sawtooth", f * 1.003, 0.5);
+      const peak = (n.track === "Riff" ? 0.11 : 0.06) * v;
+      env.linearRampToValueAtTime(peak, t + 0.004);
+      env.setTargetAtTime(peak * 0.7, t + 0.004, muted ? 0.05 : 0.4);
+      env.setTargetAtTime(0, t + dur, 0.04);
+      stopAt = t + dur + 0.3;
+    } else if (n.track === "Melody") {
       filt.frequency.value = 3400;
       osc("triangle", f, 1);
       osc("sine", f * 2, 0.16);
@@ -757,6 +787,7 @@ function drawRollStatic() {
   };
   drawTrack("Chords", cssVar("--chords"), 0.55, 2);
   drawTrack("Bass", cssVar("--bass"), 0.8, 2);
+  drawTrack("Riff", cssVar("--riff"), 0.85, 2);
   drawTrack("Melody", cssVar("--melody"), 1, 3);
 
   // drum strip: kick and floor tom at the bottom, snare and toms in the middle, cymbals on top

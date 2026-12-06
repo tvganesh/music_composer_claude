@@ -34,6 +34,7 @@ MOODS = {
         "melody": DEFAULT_STYLE,
         "chord_velocity": 0,
         "bass": "root-fifth",
+        "riff_program": 29,  # GM 30: Overdriven Guitar
         "drums": "straight",
     },
 
@@ -90,10 +91,13 @@ MOODS = {
         ),
         "chord_velocity": 2,
         "bass": "bounce",
+        "riff_program": 27,  # GM 28: Electric Guitar (clean)
         "drums": "pop",
     },
 
-    # Minor colour, falling stepwise lines, sparse and legato, slow and soft.
+    # Minor colour, falling stepwise lines, sparse and legato, slow and soft. The minor line
+    # cliché (i imaj7 i7 i6) only passes through, inside bar 2 of a verse: as a bare 4-bar intro
+    # in 3/4 it sounds like a quote of "Chim Chim Cher-ee", which upload checks may flag.
     "sad": {
         "label": "Sad",
         "hint": "Minor colour (vi, borrowed iv in major), falling stepwise melody, long soft notes, "
@@ -123,8 +127,8 @@ MOODS = {
                     "ending": ["iv V i:2", "VI iv V i", "iv VI i:2"],
                 },
                 "rich": {
-                    "intro":  ["i imaj7 i7 i6", "i7 VImaj7 iv7 V7sus4"],
-                    "verse":  ["i7 VImaj7 IIImaj7 VII7", "i imaj7 i7 i6", "i7 iv7 VImaj7 V7",
+                    "intro":  ["i9 VImaj7 iiø7 V7", "i7 VImaj7 iv7 V7sus4"],
+                    "verse":  ["i7 VImaj7 IIImaj7 VII7", "i9 imaj7:0.5 i7:0.5 iv6 V7sus4", "i7 iv7 VImaj7 V7",
                                "i9 iv7 VII7 IIImaj7"],
                     "chorus": ["VImaj7 IIImaj7 VII7 i7", "iv7 i7 VImaj7 V7", "VImaj7 iv7 i9 V7sus4"],
                     "ending": ["iv6 V7 i:2", "iiø7 V7 i:2", "VImaj7 iv6 i:2"],
@@ -147,10 +151,12 @@ MOODS = {
         ),
         "chord_velocity": -8,
         "bass": "walk",
+        "riff_program": 27,  # GM 28: Electric Guitar (clean)
         "drums": "halftime",
     },
 
-    # Phrygian bII, rock bVI-bVII-I, repeated notes and leaps, short loud notes, fast.
+    # Phrygian bII, rock bVI-bVII-I, repeated notes and leaps, short loud notes, fast. No major
+    # sevenths: they sound lush, and turn to mush under a distorted guitar.
     "angry": {
         "label": "Angry",
         "hint": "Dark, driving harmony (Phrygian ♭II, ♭VI–♭VII–I), riff-like melody with repeated notes "
@@ -167,7 +173,7 @@ MOODS = {
                 "rich": {
                     "intro":  ["I7 bVII I7 bVII", "I7 bVI bVII I7"],
                     "verse":  ["I7 bVII IV7 I7", "I7 bVI bVII7 I7", "Isus4 bIII bVII IV7", "I7 bII I7 bVII"],
-                    "chorus": ["bVImaj7 bVII7 I7 bVII", "IV7 bVII I7 bIII", "bIII IV7 bVI bVII7"],
+                    "chorus": ["bVI bVII7 I7 bVII", "IV7 bVII I7 bIII", "bIII IV7 bVI bVII7"],
                     "ending": ["bVI bVII7 I7:2", "IV7 bVII7 I:2", "bII bVII Isus4 I"],
                 },
             },
@@ -179,10 +185,10 @@ MOODS = {
                     "ending": ["bII V i:2", "VI VII i:2", "iv bII i:2"],
                 },
                 "rich": {
-                    "intro":  ["i7 bII i7 bII", "i VImaj7 VII7 i", "i iv7 V7 i"],
-                    "verse":  ["i7 bII i7 VII7", "i VImaj7 VII7 i7", "i7 iv7 bIImaj7 V7", "i V7/iv iv7 V7"],
-                    "chorus": ["VImaj7 VII7 i7 V7", "i7 bII VImaj7 V7", "iv7 VImaj7 bII V7"],
-                    "ending": ["bII V7 i:2", "VImaj7 VII7 i:2", "iv7 bII V7 i"],
+                    "intro":  ["i7 bII i7 bII", "i VI VII7 i", "i iv7 V7 i"],
+                    "verse":  ["i7 bII i7 VII7", "i VI VII7 i7", "i7 iv7 bII V7", "i V7/iv iv7 V7"],
+                    "chorus": ["VI VII7 i7 V7", "i7 bII VI V7", "iv7 VI bII V7"],
+                    "ending": ["bII V7 i:2", "VI VII7 i:2", "iv7 bII V7 i"],
                 },
             },
         },
@@ -191,8 +197,7 @@ MOODS = {
                       "I": ["bVI"],
                       "IV7": ["bVI"], "bVII7": ["bIII"], "I7": ["bVI"]},
             "minor": {"bII": ["VI"], "i": ["VI"], "VI": ["iv", "bII"], "VII": ["v"], "iv": ["bII"],
-                      "VImaj7": ["iv7"], "VII7": ["bII"], "i7": ["VImaj7"], "iv7": ["bII"],
-                      "bIImaj7": ["VImaj7"], "V7/iv": ["VII7"]},
+                      "VII7": ["bII"], "i7": ["VI"], "iv7": ["bII"], "V7/iv": ["VII7"]},
         },
         "melody": MelodyStyle(
             density={"A": "busy", "B": ("busy",), "H": "busy", "C": "medium"},
@@ -202,6 +207,7 @@ MOODS = {
         ),
         "chord_velocity": 12,
         "bass": "drive",
+        "riff_program": 30,  # GM 31: Distortion Guitar
         "drums": "drive",
     },
 
@@ -260,6 +266,7 @@ MOODS = {
         ),
         "chord_velocity": -14,
         "bass": "pedal",
+        "riff_program": 29,  # GM 30: Overdriven Guitar
         "drums": "ritual",
     },
 }

@@ -2,6 +2,7 @@
 
     python3 -m music_composer --key D --scale minor --tempo 92 --time 6/8 --level basic
     python3 -m music_composer --key A --mood eerie --bass --drums
+    python3 -m music_composer --key E --mood angry --chord-style power --riff --bass --drums
 """
 from __future__ import annotations
 
@@ -21,7 +22,7 @@ from .theory import Key
 def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(
         prog="python3 -m music_composer",
-        description="Generate a song (chord sequence + melody, optionally bass and drums) as a MIDI file "
+        description="Generate a song (chord sequence + melody, optionally bass, drums and a riff) as a MIDI file "
                     "for Logic Pro.",
     )
     p.add_argument("--key", default="C", help="tonic note, e.g. C, F#, Bb (default C)")
@@ -39,7 +40,8 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--chord-style", choices=CHORD_STYLES + tuple(STYLE_ALIASES), default=DEFAULT_CHORD_STYLE,
                    help="chords: held root-position chords only, best for Logic's Arpeggiator (default); "
                         "block: held chords with a low root in the left hand; "
-                        "arpeggio: broken chords written into the MIDI")
+                        "arpeggio: broken chords written into the MIDI; "
+                        "power: root, fifth and octave in eighth-note rock rhythm, for a distorted guitar")
     p.add_argument("--mood", choices=MOOD_IDS, default=NONE,
                    help="shapes chords, melody and groove: " + "; ".join(
                        f"{k}: {MOODS[k]['scale'] or 'any'} scale, {MOODS[k]['tempo'] or 100} BPM"
@@ -52,6 +54,8 @@ def build_parser() -> argparse.ArgumentParser:
                    help="bars in each verse and chorus (default 8; 16 suits faster tempos)")
     p.add_argument("--bass", action="store_true", help="add a Bass guide track")
     p.add_argument("--drums", action="store_true", help="add a Drums guide track (GM drum map, channel 10)")
+    p.add_argument("--riff", action="store_true",
+                   help="add a Riff track: a 2-bar guitar riff in the intro, verses and ending")
     p.add_argument("--out", default="output", help="output folder (default ./output)")
     return p
 
@@ -74,7 +78,7 @@ def main(argv=None) -> int:
         ts = TimeSig.parse(args.time)
         form = tuple(s.strip().lower() for s in args.form.split(",") if s.strip())
         song = compose(key, args.tempo, ts, args.level, args.seed, form, args.chord_style, args.mood,
-                       args.bass, args.drums, args.phrasing, args.section_bars)
+                       args.bass, args.drums, args.phrasing, args.section_bars, args.riff)
     except ValueError as e:
         parser.error(str(e))
 

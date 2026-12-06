@@ -13,6 +13,7 @@
   --chords: #2a8c9a;
   --bass: #a04cc0;
   --drums: #6b7280;
+  --riff: #7f8f10;
   --playhead: #e0483e;
   --sec-intro: #7b8aa8;
   --sec-verse: #3f9d6b;
@@ -41,6 +42,7 @@
     --chords: #4cc3d1;
     --bass: #cf8ae6;
     --drums: #a3abba;
+    --riff: #c9dc52;
     --playhead: #ff6b61;
     --sec-intro: #8f9cba;
     --sec-verse: #5cc08b;
@@ -246,6 +248,7 @@ input[type="range"] { width: 100%; accent-color: var(--primary); }
 .toggle.chords .dot { background: var(--chords); }
 .toggle.bass .dot { background: var(--bass); }
 .toggle.drums .dot { background: var(--drums); }
+.toggle.riff .dot { background: var(--riff); }
 .toggle[hidden] { display: none; }
 .loop-icon { color: var(--muted); }
 .spacer { flex: 1; }
@@ -297,4 +300,5 @@ input[type="range"] { width: 100%; accent-color: var(--primary); }
 .chord .sym { font-weight: 700; font-size: 16px; line-height: 1.2; }
 .chord .rn { color: var(--muted); font-size: 12px; }
 .bar .held { color: var(--muted); font-size: 16px; }
-#level button, #style button, #mood button, #phrasing button { flex: 1 1 auto; padding-inline: 8px; }  /* size to the label so "Intermediate" and "Chords only" fit */
+#level button, #mood button, #phrasing button { flex: 1 1 auto; padding-inline: 8px; }  /* size to the label so "Intermediate" fits */
+#style button { flex: 1 0 40%; }  /* four chord styles: two rows of two */

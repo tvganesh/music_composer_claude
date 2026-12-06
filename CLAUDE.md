@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What this is
 
-Melodic Chordal Sequencer: generates a chord sequence and a melody for a whole song (Intro → Verse 1 → Chorus → Verse 2 → Ending by default) and writes a MIDI file (Melody, Chords) for Logic Pro. An optional mood (happy, sad, angry, eerie) reshapes chords, melody and groove. Optional Bass and Drums tracks are *guide* parts only: the user replaces them with Logic's Session Players.
+Melodic Chordal Sequencer: generates a chord sequence and a melody for a whole song (Intro → Verse 1 → Chorus → Verse 2 → Ending by default) and writes a MIDI file (Melody, Chords) for Logic Pro. An optional mood (happy, sad, angry, eerie) reshapes chords, melody and groove. Optional Bass and Drums tracks are *guide* parts only: the user replaces them with Logic's Session Players. An optional Riff track adds a 2-bar guitar riff.
 
 **Pure Python 3 standard library, with no third-party dependencies** (it must run on the Python that ships with macOS). The MIDI writer, HTTP server and in-browser synth are all hand-written. Don't add packages.
 
@@ -32,7 +32,7 @@ The pipeline is driven by `arranger.compose()`, which the CLI (`cli.py`) and the
 3. **`arranger.py`** lays out `Section`s of `ChordSlot`s in time, where **all times are in quarter notes** from the start of the song. With `phrasing="answer"` (default) verses and choruses alternate 4-bar questions (the progression as written) and answers (`progressions.answer_phrase`: same first two bars, then the home chord in bar 4); `section_bars` is 8 or 16. `phrasing="loop"` repeats the progression with `fill_bars`, as before. It then renders the Chords track in one of three styles (`chords`, `block`, `arpeggio`) using `voicing.py`, and the Melody track using `melody.py`.
 4. **`melody.py`** builds each section from 2-bar units with phrase plans out of rhythm cells from `rhythm.py`: verse `A B | A B′` and chorus `H C | H C′` with answer phrasing (the last unit lands on the tonic), `A A′ B A′` and `H H′ C H′` with loop phrasing. Pitch rules: chord tones on strong beats and long notes, and stepwise motion otherwise. The scale is adjusted per chord (`chord_scale`), so borrowed or chromatic chords get the right accidentals.
 5. **Moods** (`moods.py`): mood `none` means the level's own library and `DEFAULT_STYLE`. Any other mood replaces the progressions (tier `basic` for the Basic level, `rich` for Intermediate and Advanced) and the Verse 2 substitutions (no modal interchange). It also supplies a `MelodyStyle` (`melody.py`), a chord velocity offset, and bass and drum style names. Every verse progression must have a valid substitution; `tests/test_moods.py` checks this.
-6. **Guide tracks** (`groove.py`): `bass_part` and `drum_part` work from the same sections and slots. Bass is on channel 3 and Drums on channel 10 (index 9, GM drum notes, no program change).
+6. **Guide tracks and riff** (`groove.py`): `bass_part`, `drum_part` and `riff_part` work from the same sections and slots. Bass is on channel 3, Drums on channel 10 (index 9, GM drum notes, no program change) and Riff on channel 4 (index 3, GM guitar from the mood's `riff_program`). The riff plays in the intro, verses and ending (`RIFF_SECTIONS`), with notes counted in scale steps from each chord's root via `chord_scale`. The `power` chord style (`_power_part` in `arranger.py`) uses root, fifth and octave from E2, with a rhythm per section kind.
 7. **Output**: `midi_export.py` writes format 1 MIDI at 480 PPQ (conductor track with tempo, time signature, key and section markers). `sheet.py` writes the chord sheet, JSON and file stem.
 
 ### Determinism (important invariant)
@@ -41,7 +41,7 @@ The same seed and options must always give the same song, and the tests check th
 - the main `rng` picks the progressions and always draws the diatonic Verse 2 substitution, even when a modal substitution replaces it, so that later draws don't shift;
 - `modal_rng` (seeded `f"modal-{seed}"`) is used only for modal interchange, so adding it didn't change existing songs;
 - `melody_rng` and `chords_rng` are split off so that changing the chord style never changes the melody.
-- Bass and Drums use string-seeded streams (`f"bass-{seed}"`, `f"drums-{seed}"`), so turning them on never changes the melody or the chords.
+- Bass, Drums and Riff use string-seeded streams (`f"bass-{seed}"`, `f"drums-{seed}"`, `f"riff-{seed}"`), so turning them on never changes the melody or the chords. The `power` chord style draws only from `chords_rng`.
 - `MelodyStyle()` defaults reproduce the original draws exactly. When changing `melody.py`, check that a song with no mood still matches the earlier version byte for byte.
 - `phrasing="loop"` reproduces every song made before question-and-answer phrasing existed, byte for byte (melody, chords, bass and drums). Answer phrasing adds no draws to the main `rng`; its extra melody draws (the varied motifs for 16-bar sections) happen only when `phrasing == "answer"`. Keep it that way: songs users have already recorded rely on `loop`.
 
@@ -56,7 +56,7 @@ When adding randomness, give it its own stream or append draws after the existin
 
 ### Option lists live in several places
 
-Levels, chord styles, section kinds, the default form and moods are defined in `arranger.py`, `progressions.py` and `moods.py`. They are re-exposed by `cli.py` (argparse choices; `--level` choices are hardcoded) and by `ui.py`'s `OPTIONS` (which also hardcodes the keys, time signatures, chord style labels and the phrasing labels and hints). Phrasing (`PHRASINGS`) and section length (`SECTION_LENGTHS`) live in `arranger.py`; the web app reads them from `OPTIONS` and accepts them in links as `phrasing=` and `bars=`. Adding a new option means updating all of these. `STYLE_ALIASES` keeps the old `block-no-root` name working as `chords`. The front end (`app.js`) has its own lists too: `TRACKS` and the `track<Name>` checkboxes in `index.html`, and the drum synth and `DRUM_LANE`, which are keyed by GM note number. A new drum note or track needs changes there as well.
+Levels, chord styles, section kinds, the default form and moods are defined in `arranger.py`, `progressions.py` and `moods.py`. They are re-exposed by `cli.py` (argparse choices; `--level` choices are hardcoded) and by `ui.py`'s `OPTIONS` (which also hardcodes the keys, time signatures, chord style labels and the phrasing labels and hints). Phrasing (`PHRASINGS`) and section length (`SECTION_LENGTHS`) live in `arranger.py`; the web app reads them from `OPTIONS` and accepts them in links as `phrasing=` and `bars=` (and the riff as `riff=1`). Adding a new option means updating all of these. `STYLE_ALIASES` keeps the old `block-no-root` name working as `chords`. The front end (`app.js`) has its own lists too: `TRACKS` and the `track<Name>` checkboxes in `index.html`, and the drum synth and `DRUM_LANE`, which are keyed by GM note number. A new drum note or track needs changes there as well.
 
 ## Repo notes
 

@@ -19,7 +19,7 @@ def song_title(song) -> str:
 def file_stem(song) -> str:
     ts = song.timesig
     mood = f"_{_mood_label(song)}" if _mood_label(song) else ""
-    extras = "".join(f"_{name.lower()}" for name in ("Bass", "Drums") if song.has_track(name))
+    extras = "".join(f"_{name.lower()}" for name in ("Bass", "Drums", "Riff") if song.has_track(name))
     return (f"{song.key.tonic.replace('#', 's')}_{song.key.mode}_{song.tempo}bpm_"
             f"{ts.num}-{ts.den}_{song.level}{mood}_seed{song.seed}"
             + ("" if song.chord_style == "chords" else f"_{song.chord_style}")

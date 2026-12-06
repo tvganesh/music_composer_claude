@@ -6,7 +6,7 @@ for Logic Pro. You choose the key, scale, tempo, time signature, level and, if y
 
 You can also add **Bass and Drums guide tracks** to hear the groove while you write. They're
 meant to be replaced: delete them in Logic and let the Session Players play bass and drums
-from your chords.
+from your chords. A **Riff** track adds a short guitar riff that follows the chords.
 
 The only requirement is Python 3 (the version built into macOS works). There are no other dependencies.
 
@@ -18,7 +18,7 @@ python3 -m music_composer.ui
 
 This opens the composer in your browser at http://127.0.0.1:8765. Press **Ctrl+C** in the terminal to stop it.
 
-- **Settings** (left): mood, key, scale, tempo, time signature, level, chord style, guide tracks,
+- **Settings** (left): mood, key, scale, tempo, time signature, level, chord style, extra tracks,
   phrasing, verse and chorus length, song form and seed. Every change regenerates the song instantly. Picking a mood also sets its
   suggested scale and tempo, which you can then change.
 - **Play** previews the song in the browser:
@@ -27,11 +27,12 @@ This opens the composer in your browser at http://127.0.0.1:8765. Press **Ctrl+C
   - **Home** goes back to the start.
   - Click the piano roll or any bar in the chord sheet to jump there.
   - Turn on **Loop section** to repeat the part you're working on.
-  - Mute a track (Melody, Chords, Bass, Drums) with its checkbox.
+  - Mute a track (Melody, Chords, Bass, Drums, Riff) with its checkbox.
 - **New song** rolls a fresh seed. Typing a seed brings back a song you liked.
 - **Download MIDI** saves the `.mid` file for Logic Pro.
 
-The browser preview uses a simple built-in synth. It's for judging the notes; the real sound comes from Logic.
+The browser preview uses a simple built-in synth (with a rough distorted guitar for Power chords and the
+Riff). It's for judging the notes; the real sound comes from Logic.
 
 ### Online (Vercel)
 
@@ -80,8 +81,8 @@ generator; every seed still gives the same song as before.
 | Mood | Suggested | Chords | Melody | Bass / Drums |
 |---|---|---|---|---|
 | **Happy** | major, 120 BPM | Bright major chords, add9 and maj7 colour; in minor keys the Dorian IV and a major final chord | Rising, bouncy, some leaps, detached notes | A note on every beat (root, fifth, octave) stepping into the next chord · pop beat with a pushed kick, claps and open hats in the chorus |
-| **Sad** | minor, 72 BPM | vi-centred major, borrowed iv and iv6; in minor the line cliché (Am Am(maj7) Am7 Am6) | Falling, stepwise, sparse, long and soft | Long roots and fifths walking down into the next chord · half-time: kick on 1, cross-stick (verse) or snare (chorus) on 3 |
-| **Angry** | minor, 140 BPM | Phrygian ♭II (B♭ in A minor), ♭VI–♭VII–I, dominant 7ths | Riff-like: repeated notes, leaps, short and loud | Driving eighth-note roots · kick on every beat (every eighth in the chorus), loud snare, tom fills |
+| **Sad** | minor, 72 BPM | vi-centred major, borrowed iv and iv6; in minor, iiø7–V7 and a quick line cliché (Am9 Am(maj7) Am7 Dm6 E7sus4) | Falling, stepwise, sparse, long and soft | Long roots and fifths walking down into the next chord · half-time: kick on 1, cross-stick (verse) or snare (chorus) on 3 |
+| **Angry** | minor, 140 BPM | Phrygian ♭II (B♭ in A minor), ♭VI–♭VII–I, dominant 7ths; no major 7ths, which blur under distortion | Riff-like: repeated notes, leaps, short and loud | Driving eighth-note roots · kick on every beat (every eighth in the chorus), loud snare, tom fills |
 | **Eerie** | minor, 64 BPM | Chromatic mediants (Am → Fm), augmented and minor-major chords, diminished 7ths | Thin, high, very sparse, quiet | Tonic pedal under the intro and verses · ritual pulse: floor tom, kick, pedal hi-hat, low toms and ride bell |
 
 Moods use their own chord library, so the **Level** only chooses between triads (Basic) and
@@ -118,6 +119,20 @@ where the next one starts, and one hit on the final chord. Their style comes fro
 
 Adding or removing them never changes the melody or the chords.
 
+### Riff
+
+Turn on **Riff** under *Extra tracks* for a 2-bar guitar riff in the Intro, the verses and
+the Ending (the chorus drops it, so the chorus stands out). Each bar chugs on the chord's
+root and ends with a short figure, such as the third and fourth or a drop to the seventh;
+the second bar answers the first with a different figure. The riff follows the chords,
+counting its notes in scale steps from each chord's root, so it moves with the harmony the
+way a guitarist's hand moves up the neck. It sits in the guitar's low register (from E2).
+
+The Riff track is on MIDI channel 4 with a General MIDI guitar for the mood (distortion guitar
+for Angry, overdriven for None and Eerie, clean for Happy and Sad). In Logic, put an amp on
+it, for example a guitar instrument into **Amp Designer**. Adding the riff never changes the
+other tracks.
+
 ### Chord styles
 
 | Style | What's in the Chords track | Use it when |
@@ -125,6 +140,7 @@ Adding or removing them never changes the melody or the chords.
 | **Chords only** (default) | Held chords in root position (A C E, E G♯ B D), steady velocity, nothing else | Almost always: Logic's Arpeggiator, the Chord track and Session Players all read these directly |
 | **With bass** | A voice-led chord plus a low root note in the left hand | You want a fuller piano part to play as it is |
 | **Arpeggio** | The low root plus the chord broken into eighth notes, written into the MIDI | You want a simple arpeggio without any Logic setup |
+| **Power chords** | Root, fifth and octave (no third) from E2, in rock rhythm: ringing hits in the intro, palm-muted eighth-note chugs in the verses, open eighths in the chorus | Rock and the Angry mood: put a distorted guitar or amp on the Chords track |
 
 Changing the chord style never changes the melody.
 
@@ -139,6 +155,7 @@ python3 -m music_composer --key C --scale major --tempo 100 --time 4/4 --level b
 python3 -m music_composer --key D --scale minor --tempo 92 --time 6/8 --seed 7
 python3 -m music_composer --key Bb --time 3/4 --form intro,verse,chorus,verse2,chorus2,ending
 python3 -m music_composer --key A --mood eerie --bass --drums
+python3 -m music_composer --key E --mood angry --chord-style power --riff --bass --drums
 python3 -m music_composer --help
 ```
 
@@ -151,11 +168,12 @@ python3 -m music_composer --help
 | `--level` | `basic`, `intermediate` or `advanced`; see Levels above |
 | `--seed` | Same seed and options give the same song. Every run prints the seed it used. |
 | `--form` | Comma-separated list of sections: `intro, verse, chorus, verse2, chorus2, ending` |
-| `--chord-style` | `chords` (default; Chords only), `block` (With bass) or `arpeggio`. The older name `block-no-root` still works and means `chords`. |
+| `--chord-style` | `chords` (default; Chords only), `block` (With bass), `arpeggio` or `power` (Power chords). The older name `block-no-root` still works and means `chords`. |
 | `--mood` | `none` (default), `happy`, `sad`, `angry` or `eerie`. Without `--scale` or `--tempo`, the mood's suggested ones are used. |
 | `--phrasing` | `answer` (default): 4-bar questions and answers that land on the home chord. `loop`: repeat each progression, as before; use it to reproduce an older song from its seed. |
 | `--section-bars` | `8` (default) or `16` bars per verse and chorus |
 | `--bass`, `--drums` | Add the Bass and/or Drums guide track |
+| `--riff` | Add the Riff track |
 | `--out` | Output folder (default `./output`) |
 
 Each run writes three files to the output folder:
@@ -166,6 +184,7 @@ Each run writes three files to the output folder:
   - **Chords** (channel 2): one chord per change, in the chosen style (see Chord styles above)
   - **Bass** (channel 3), if `--bass`
   - **Drums** (channel 10, General MIDI drum map), if `--drums`
+  - **Riff** (channel 4), if `--riff`
 - `.txt`: a chord sheet with chord symbols and Roman numerals, bar by bar
 - `.json`: the same structure in machine-readable form
 
@@ -199,7 +218,9 @@ Pitch rules:
    the tempo, time signature and section markers.
 2. Pick instruments in the Library, for example a piano or pad for Chords and a lead, strings or
    flute for Melody. If you added guide tracks, give Bass a bass instrument and Drums a
-   **Drum Kit Designer** kit (it reads the General MIDI drum notes).
+   **Drum Kit Designer** kit (it reads the General MIDI drum notes). For a rock sound, put
+   Power chords and the Riff on electric guitars through **Amp Designer** (a high-gain amp
+   for Angry).
 3. **Give the Session Players the chords.** Show the Chord track
    (**Track › Global Tracks › Chord**), then drag the **Chords** region onto it. Logic detects
    the chords from the region. With Chords only or With bass, the root is the lowest note, so
@@ -233,11 +254,11 @@ Pitch rules:
 | `theory.py` | Keys, scales and correct note spelling. Builds chords from Roman numerals (`I`, `vi`, `V7`, `bVI`, `V7/vi`, `#iv°7`, `Isus4` …). |
 | `progressions.py` | Progression library by level, mode and section, the Verse 2 substitution rules (diatonic and modal interchange), and the answer phrase built from a progression |
 | `moods.py` | Moods: each mood's progressions and Verse 2 substitutions, melody style, chord loudness, bass and drum styles, and suggested scale and tempo |
-| `groove.py` | Bass and Drums guide tracks |
+| `groove.py` | Bass and Drums guide tracks, and the Riff |
 | `voicing.py` | Picks the close-position voicing that moves least from the previous chord, and adds the left-hand root. 9th chords leave the root to the left hand (Am9 → A + C E G B). |
 | `rhythm.py` | Time signatures and the melody rhythm cells (sparse, medium, busy, cadence) |
 | `melody.py` | Motifs, contours, phrase plans and cadences, shaped by a `MelodyStyle` |
-| `arranger.py` | Song form, timing and the Chords part |
+| `arranger.py` | Song form, timing and the Chords part (including power chords) |
 | `midi_export.py` | MIDI file writer (format 1, 480 PPQ) |
 | `sheet.py` | Chord sheet and JSON output |
 | `ui.py`, `static/` | Local web app: HTTP server, page, piano roll and preview synth |
@@ -257,5 +278,6 @@ python3 -m unittest discover -s tests -t .
 5. ✅ Web UI with preview playback
 6. ✅ Moods, and Bass and Drums guide tracks
 7. ✅ Question-and-answer phrasing; 8- or 16-bar verses and choruses
-8. A chorus that contrasts with the verse: its own rhythm, range, chords and accompaniment
-9. Polish: more melody rhythms, modes (Dorian, Phrygian, Lydian) as scales, and an optional bridge
+8. ✅ Power chords and a Riff track
+9. A chorus that contrasts with the verse: its own rhythm, range, chords and accompaniment
+10. Polish: more melody rhythms, modes (Dorian, Phrygian, Lydian) as scales, and an optional bridge
