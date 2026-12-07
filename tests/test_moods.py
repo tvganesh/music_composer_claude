@@ -53,7 +53,7 @@ class MoodLibraryTests(unittest.TestCase):
                     for spec in sections["verse"]:  # Verse 2 can always vary the verse
                         prog = parse_progression(spec)
                         self.assertNotEqual(substitute(prog, subs, random.Random(0)), prog, (mood, mode, tier, spec))
-                    for spec in sections["ending"]:  # the song ends on a tonic chord
+                    for spec in sections["ending"]:  # the last chord holds the home note (Fleeting's isn't home)
                         last = parse_roman(parse_progression(spec)[-1][0], Key("C", mode))
                         self.assertIn(0, last.pitch_classes, (mood, mode, spec))
 
@@ -107,7 +107,10 @@ class MoodLibraryTests(unittest.TestCase):
                     self.assertTrue(ref - 3 <= n.pitch <= ref + 17)
                     if any(abs(n.start % ts.bar_quarters - sp) < 1e-6 for sp in ts.strong_positions):
                         self.assertIn(n.pitch % 12, chord_at(song, n.start).pitch_classes, (mood, sig, seed))
-                self.assertEqual(mel[-1].pitch % 12, key.tonic_pc)
+                if MOODS[mood]["melody"].open_end:  # Fleeting: the song doesn't settle
+                    self.assertNotEqual(mel[-1].pitch % 12, key.tonic_pc, (mood, sig, seed))
+                else:
+                    self.assertEqual(mel[-1].pitch % 12, key.tonic_pc)
 
 
 class GuideTrackTests(unittest.TestCase):

@@ -6,12 +6,15 @@ A mood sets
   * the melody's shape, density, leaps, register, articulation and loudness,
   * how loud the chords are,
   * the patterns of the optional Bass and Drums guide tracks (see groove.py),
-  * a suggested scale and tempo (the UI and CLI apply them; you can override).
+  * a suggested scale and tempo, and optionally a time signature (the UI and CLI
+    apply them; you can override).
 
 Mood "none" is the original behaviour: the level's progressions and the default
 melody style, so every existing seed gives exactly the same song.
 
-Progressions follow the rules in progressions.py ("I:2" lasts two bars).
+Progressions follow the rules in progressions.py ("I:2" lasts two bars). They are
+keyed by "major" and "minor", and a mood may add a mode ("dorian"): in a mode it
+has no chords for, a mood uses the mode's own library (MODE_PROGRESSIONS).
 Level "basic" uses the mood's "basic" tier (triads); "intermediate" and
 "advanced" use its "rich" tier (sevenths and colour chords).
 """
@@ -270,6 +273,98 @@ MOODS = {
         "riff_program": 29,  # GM 30: Overdriven Guitar
         "drums": "ritual",
     },
+}
+
+# Fleeting: life's impermanence. Every chord hovers (sus, add9, maj7), phrases reach for home and
+# slip sideways first (deceptive moves: V -> vi, V -> VI, and in Dorian IV -> III), and while
+# each answer still comes home, the song's last chord doesn't: it ends on a chord that
+# contains the home note but isn't home (vi, IV, Vsus4), with the melody on another note.
+# Dorian by default: in it the ending stops on IV, the chord that always led home.
+MOODS["fleeting"] = {
+    "label": "Fleeting",
+    "hint": "Life's impermanence: hovering sus and add9 chords, phrases that reach for home and slip "
+            "sideways, a climbing then falling chorus, and an ending that never quite settles. "
+            "Dorian, unhurried, in 6/8. Try the Arpeggio chord style.",
+    "scale": "dorian", "tempo": 72, "time": "6/8",
+    # Suspensions throughout: most resolve inside the bar ("IVsus4:0.5 IV:0.5", one beat each in
+    # 6/8; in Dorian the F# arrives as the resolution), some hang (Esus4, Csus2), and the last
+    # chord of the song may stay suspended.
+    "progressions": {
+        "major": {
+            "basic": {
+                "intro":  ["Isus2 IV vi IVsus2", "Isus4:0.5 I:0.5 Vsus4 vi IVsus2", "vi IV I Vsus4:0.5 V:0.5"],
+                "verse":  ["I Vsus4:0.5 V:0.5 vi IV", "Isus2 iii IV Vsus4", "I IV Vsus4:0.5 V:0.5 vi",
+                           "I Vsus4 vi V"],
+                "chorus": ["IVsus2 V vi IV", "ii IV Vsus4:0.5 V:0.5 vi", "IV V iii vi"],
+                "ending": ["IV Vsus4:0.5 V:0.5 vi:2", "vi V IVsus2:2", "IV I Vsus4:2"],
+            },
+            "rich": {
+                "intro":  ["Imaj7 Vsus4 vi7 IVadd9", "IVmaj7 Iadd9 vi7 V7sus4", "Isus2 IVmaj7 Isus2 IVsus2"],
+                "verse":  ["Iadd9 V7sus4:0.5 V7:0.5 vi7 IVmaj7", "Imaj7 IVsus2 V7 vi7", "Imaj7 iii7 IVsus2 V7sus4",
+                           "Iadd9 IVmaj7 V7sus4:0.5 V7:0.5 vi7"],
+                "chorus": ["IVmaj7 V7sus4:0.5 V7:0.5 vi7 IVadd9", "ii7 V7sus4 iii7 vi7", "IVadd9 V7 iii7 vi7"],
+                "ending": ["IVmaj7 V7sus4 vi7:2", "vi7 IVmaj7 V7sus4:2", "ii7 Iadd9 IVsus2:2"],
+            },
+        },
+        "minor": {
+            "basic": {
+                "intro":  ["isus2 VI III VII", "i ivsus4:0.5 iv:0.5 VI Vsus4:0.5 V:0.5", "VI III iv Vsus4"],
+                "verse":  ["i iv Vsus4:0.5 V:0.5 VI", "isus2 VII VI V", "i III VIIsus4:0.5 VII:0.5 iv",
+                           "i v VIsus2 iv"],
+                "chorus": ["VI III VIIsus4:0.5 VII:0.5 V", "iv Vsus4:0.5 V:0.5 VI VII", "III VII ivsus2 V"],
+                "ending": ["iv Vsus4:0.5 V:0.5 VI:2", "VI VII ivsus4:2", "i VI iv:2"],
+            },
+            "rich": {
+                "intro":  ["i9 VImaj7 IIImaj7 VIIsus4", "i7 iv7 VImaj7 V7sus4",
+                           "VImaj7 IIIadd9 VIIsus4:0.5 VII:0.5 iv7"],
+                "verse":  ["i7 iv7 V7sus4:0.5 V7:0.5 VImaj7", "i9 VIIadd9 VImaj7 V7sus4",
+                           "i7 IIImaj7 VIIsus4:0.5 VIIadd9:0.5 iv7", "i7 v7 VIsus2 iv7"],
+                "chorus": ["VImaj7 IIImaj7 VIIadd9 V7sus4", "iv7 V7sus4:0.5 V7:0.5 VImaj7 VIIadd9",
+                           "IIImaj7 VIIsus4 iv7 V7"],
+                "ending": ["iv7 V7sus4:0.5 V7:0.5 VImaj7:2", "VImaj7 VIIsus4 iv7:2", "i9 VImaj7 ivsus2:2"],
+            },
+        },
+        "dorian": {  # every chord in the mode (A B C D E F# G in A); answers come home from IV
+            "basic": {
+                "intro":  ["isus2 IV isus2 IVsus2", "isus4:0.5 i:0.5 VII IIIsus2 IVsus4:0.5 IV:0.5",
+                           "i vsus4:0.5 v:0.5 IVsus2 VII"],
+                "verse":  ["i IVsus4:0.5 IV:0.5 III IV", "isus2 v IV III", "i VIIsus4:0.5 VII:0.5 ii IV",
+                           "isus4:0.5 i:0.5 III VII IVsus4:0.5 IV:0.5"],
+                "chorus": ["III VIIsus4:0.5 VII:0.5 ii IV", "IVsus2 III VII IVsus4:0.5 IV:0.5",
+                           "v IV III VIIsus4:0.5 VII:0.5"],
+                "ending": ["v VII IVsus4:2", "III VII IVsus2:2", "ii III IV:2"],
+            },
+            "rich": {
+                "intro":  ["i9 IVadd9 i9 IVsus2", "i7 VIIadd9 IIImaj7 IV7sus4:0.5 IV7:0.5", "isus2 IV9 IIImaj7 IVsus2"],
+                "verse":  ["i7 IV7sus4:0.5 IV7:0.5 IIImaj7 IVadd9", "i9 v7 IVsus2 IIImaj7",
+                           "i7 VIIsus4:0.5 VIIadd9:0.5 ii7 IV7", "i9 IIImaj7 VIImaj7 IV7sus4:0.5 IV7:0.5"],
+                "chorus": ["IIImaj7 VIIsus4:0.5 VIIadd9:0.5 ii7 IV9", "IVadd9 IIImaj7 VIImaj7 IV7sus4:0.5 IV7:0.5",
+                           "v7 IVsus2 IIImaj7 VIIadd9"],
+                "ending": ["v7 VIIadd9 IV7sus4:2", "IIImaj7 VIImaj7 IVsus2:2", "ii7 IIImaj7 IV9:2"],
+            },
+        },
+    },
+    # Verse 2 never replaces the chord that leads home (any V, or IV in Dorian): the deceptive
+    # moves depend on it, and so does the answer's bar 3.
+    "substitutions": {
+        "major": {"vi": ["ii", "IV"], "IV": ["ii"], "iii": ["vi"], "IVsus2": ["ii7"],
+                  "vi7": ["iii7", "ii7"], "IVmaj7": ["ii7", "IVadd9"], "IVadd9": ["ii7"], "iii7": ["vi7"]},
+        "minor": {"iv": ["VI"], "VII": ["v", "III"], "VI": ["iv"], "III": ["VI"], "v": ["VII"],
+                  "iv7": ["iiø7", "VImaj7"], "VIIadd9": ["v7"], "VImaj7": ["iv7"], "IIImaj7": ["VImaj7"],
+                  "v7": ["VIIadd9"]},
+        "dorian": {"III": ["v"], "VII": ["v", "III"], "v": ["VII"], "ii": ["IV"], "IIImaj7": ["v7"],
+                   "v7": ["VIImaj7"], "VIIadd9": ["v7"], "VIImaj7": ["v7"], "ii7": ["IV7"]},
+    },
+    "melody": MelodyStyle(
+        density={"A": "medium", "B": ("sparse",), "H": "medium", "C": "sparse"},
+        shapes={"A": "arch", "B": "fall", "H": "rise", "C": "fall"},  # the chorus climbs, then falls away
+        step_weights=(0.08, 0.52, 0.24, 0.12, 0.04),
+        register_shift=2, velocity_shift=-6, gate=0.97, hook_repeat=0.5, open_end=True,
+    ),
+    "chord_velocity": -6,
+    "bass": "float",
+    "riff_program": 24,  # GM 25: Acoustic Guitar (nylon)
+    "drums": "brush",
 }
 
 MOOD_IDS = tuple(MOODS)

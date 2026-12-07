@@ -7,7 +7,8 @@ Every section is built from 2-bar units:
   Chorus   H  H'  C  H'   H is the hook: busier, higher, often with a repeated bar
   Verse 2  the verse motifs with small ornaments, over the verse-2 chords
   Chorus 2 the chorus again (repetition is what makes a hook stick)
-  Ending   the hook, then a cadence that lands on the tonic and rings
+  Ending   the hook, then a cadence that lands on the tonic and rings (with an open_end
+           style, such as the Fleeting mood's, on another chord tone: the song doesn't settle)
 
 With "answer" phrasing (the default) verses and choruses are periods instead:
   Verse    A  B | A  B'      question (open ending) | answer (same start, lands home)
@@ -62,6 +63,7 @@ class MelodyStyle:
     velocity_shift: int = 0
     gate: float = 0.95          # sounding fraction of each note (the last note always rings)
     hook_repeat: float = 0.6    # chance the hook repeats its first bar
+    open_end: bool = False      # the song's last note avoids the tonic, so the ending stays unresolved
 
 
 DEFAULT_STYLE = MelodyStyle()
@@ -117,7 +119,7 @@ def _cadence_pitch(prev: int, kind: str, chord: Chord, key: Key, lo: int, hi: in
         targets = {tonic}
     elif kind == "full":
         targets = {tonic} if tonic in tones else tones
-    else:  # half cadence: an open-sounding chord tone, avoiding the tonic
+    else:  # half cadence, or an open ending: an open-sounding chord tone, avoiding the tonic
         targets = (tones - {tonic}) or tones
     return _nearest(prev, targets, lo, hi, avoid=prev)  # approach the goal, don't just repeat
 
@@ -274,6 +276,8 @@ def generate_melody(sections: list, key: Key, ts: TimeSig, rng: random.Random,
         n = len(units)
         t = sec.start
         for i, ((label, cadence), unit_bars) in enumerate(zip(_plan(sec.kind, n, phrasing), units)):
+            if cadence == "final" and style.open_end:
+                cadence = "open"  # lands on a chord tone other than the tonic (see _cadence_pitch)
             motif = verse2_motifs.get(label, motifs[label]) if sec.kind == "verse2" else motifs[label]
             lift = 0
             if second and n >= 8 and i >= n // 2:

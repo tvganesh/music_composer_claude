@@ -31,7 +31,8 @@ def build_parser() -> argparse.ArgumentParser:
                    help="major, minor or a mode: dorian, phrygian, lydian, mixolydian (ionian and aeolian "
                         "mean major and minor). Default: the mood's suggested scale, otherwise major")
     p.add_argument("--tempo", type=int, help="BPM (default: the mood's suggested tempo, otherwise 100)")
-    p.add_argument("--time", default="4/4", help="time signature: 4/4, 3/4, 6/8 (others use a generic feel)")
+    p.add_argument("--time", help="time signature: 4/4, 3/4, 6/8 (others use a generic feel). "
+                                  "Default: the mood's suggested one, otherwise 4/4")
     p.add_argument("--level", choices=["basic", "intermediate", "advanced"], default="basic",
                    help="basic: triads; intermediate: sevenths, ii-V-I, sus, borrowed iv/bVII; "
                         "advanced: modal interchange, secondary dominants, diminished, Neapolitan, Picardy")
@@ -47,6 +48,7 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--mood", choices=MOOD_IDS, default=NONE,
                    help="shapes chords, melody and groove: " + "; ".join(
                        f"{k}: {MOODS[k]['scale'] or 'any'} scale, {MOODS[k]['tempo'] or 100} BPM"
+                       + (f", {MOODS[k]['time']}" if MOODS[k].get("time") else "")
                        for k in MOOD_IDS if k != NONE) + " (default none)")
     p.add_argument("--phrasing", choices=PHRASINGS, default=DEFAULT_PHRASING,
                    help="answer: verses and choruses as 4-bar questions and answers that land on the home "
@@ -71,6 +73,8 @@ def main(argv=None) -> int:
         args.scale = mood["scale"] or "major"
     if args.tempo is None:
         args.tempo = mood["tempo"] or 100
+    if args.time is None:
+        args.time = mood.get("time") or "4/4"
     if args.level not in LEVELS:
         parser.error(f"level '{args.level}' isn't built yet; available now: {', '.join(LEVELS)}")
     if not 30 <= args.tempo <= 300:

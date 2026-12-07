@@ -2,7 +2,7 @@
 
 Generates a **chord sequence and a melody** for a whole song and writes them as a MIDI file
 for Logic Pro. You choose the key, scale (major, minor or a **mode**: Dorian, Phrygian, Lydian,
-Mixolydian), tempo, time signature, level and, if you like, a **mood** (happy, sad, angry, eerie). The song form is Intro → Verse 1 → Chorus → Verse 2 → Ending.
+Mixolydian), tempo, time signature, level and, if you like, a **mood** (happy, sad, angry, eerie, fleeting). The song form is Intro → Verse 1 → Chorus → Verse 2 → Ending.
 
 You can also add **Bass and Drums guide tracks** to hear the groove while you write. They're
 meant to be replaced: delete them in Logic and let the Session Players play bass and drums
@@ -20,7 +20,7 @@ This opens the composer in your browser at http://127.0.0.1:8765. Press **Ctrl+C
 
 - **Settings** (left): mood, key, scale, tempo, time signature, level, chord style, extra tracks,
   phrasing, verse and chorus length, song form and seed. Every change regenerates the song instantly. Picking a mood also sets its
-  suggested scale and tempo, which you can then change.
+  suggested scale and tempo (and, for Fleeting, 6/8 time), which you can then change.
 - **Play** previews the song in the browser:
   - **Space** plays or pauses.
   - **Stop** (■, or **Esc**) returns to where you pressed Play. Press it again to go back to bar 1.
@@ -91,11 +91,13 @@ from the mode's signature chord instead. Chords are named the way musicians name
 against the parallel minor (Dorian, Phrygian) or major (Lydian, Mixolydian): in A Phrygian, B♭ is
 **♭II**. Basic uses triads; Intermediate and Advanced share the mode's richer chords (sevenths,
 9ths, add9). With a mood, the chords come from the mode, and the mood shapes the melody, the
-groove and the loudness (Angry in Phrygian, for example). The MIDI file's key signature is the
+groove and the loudness (Angry in Phrygian, for example). The exception is Fleeting in Dorian:
+Fleeting has its own Dorian chords. The MIDI file's key signature is the
 parallel major or minor key (A Dorian is written as A minor), so Logic shows the right home note.
 
 Picking a mood keeps a mode of the kind it suggests: Sad, Angry and Eerie suggest minor and keep
-Dorian or Phrygian; Happy suggests major and keeps Lydian or Mixolydian. Locrian isn't offered:
+Dorian or Phrygian; Happy suggests major and keeps Lydian or Mixolydian. Fleeting always picks
+Dorian. Locrian isn't offered:
 its home chord is diminished, so a song in it never settles.
 
 Major and minor songs are exactly as before.
@@ -111,9 +113,16 @@ generator; every seed still gives the same song as before.
 | **Sad** | minor, 72 BPM | vi-centred major, borrowed iv and iv6; in minor, iiø7–V7 and a quick line cliché (Am9 Am(maj7) Am7 Dm6 E7sus4) | Falling, stepwise, sparse, long and soft | Long roots and fifths walking down into the next chord · half-time: kick on 1, cross-stick (verse) or snare (chorus) on 3 |
 | **Angry** | minor, 140 BPM | Phrygian ♭II (B♭ in A minor), ♭VI–♭VII–I, dominant 7ths; no major 7ths, which blur under distortion | Riff-like: repeated notes, leaps, short and loud | Driving eighth-note roots · kick on every beat (every eighth in the chorus), loud snare, tom fills |
 | **Eerie** | minor, 64 BPM | Chromatic mediants (Am → Fm), augmented and minor-major chords, diminished 7ths | Thin, high, very sparse, quiet | Tonic pedal under the intro and verses · ritual pulse: floor tom, kick, pedal hi-hat, low toms and ride bell |
+| **Fleeting** | Dorian, 72 BPM, 6/8 | Hovering sus, add9 and maj7 chords, with suspensions that resolve inside the bar (Dsus4 → D); deceptive moves (V → vi, V → VI, in Dorian IV → III); the song ends on a chord that isn't home (IV, vi, Vsus4) | A chorus that climbs, then falls away; mostly stepwise and legato; the last note isn't the home note | One long bass note per chord (lifting to the octave in the chorus) · brushes: soft ride and kick, cross-stick |
 
 Moods use their own chord library, so the **Level** only chooses between triads (Basic) and
 sevenths and colour chords (Intermediate and Advanced). Verse 2 still changes one chord.
+
+**Fleeting** is about impermanence. Its phrases reach for home and slip sideways first: the
+question goes V → vi (G → Am in C), and only the answer comes home (G → C). Every verse and
+chorus still lands, but the song itself doesn't: it stops on a chord that holds the home note
+without being home, and the melody stops on another note. In Dorian it ends on IV, the chord
+every phrase came home from, often left suspended (Dsus4). It sounds best with the **Arpeggio** chord style.
 
 ### Phrasing: question and answer
 
@@ -156,7 +165,7 @@ counting its notes in scale steps from each chord's root, so it moves with the h
 way a guitarist's hand moves up the neck. It sits in the guitar's low register (from E2).
 
 The Riff track is on MIDI channel 4 with a General MIDI guitar for the mood (distortion guitar
-for Angry, overdriven for None and Eerie, clean for Happy and Sad). In Logic, put an amp on
+for Angry, overdriven for None and Eerie, clean for Happy and Sad, nylon-string for Fleeting). In Logic, put an amp on
 it, for example a guitar instrument into **Amp Designer**. Adding the riff never changes the
 other tracks.
 
@@ -184,6 +193,7 @@ python3 -m music_composer --key A --scale dorian --tempo 72 --time 6/8 --level i
 python3 -m music_composer --key Bb --time 3/4 --form intro,verse,chorus,verse2,chorus2,ending
 python3 -m music_composer --key A --mood eerie --bass --drums
 python3 -m music_composer --key E --mood angry --chord-style power --riff --bass --drums
+python3 -m music_composer --key A --mood fleeting --chord-style arpeggio --bass --drums
 python3 -m music_composer --help
 ```
 
@@ -192,12 +202,12 @@ python3 -m music_composer --help
 | `--key` | Tonic: C, F#, Bb … |
 | `--scale` | `major`, `minor`, `dorian`, `phrygian`, `lydian` or `mixolydian` (`ionian` and `aeolian` also work). Minor uses natural minor plus a major V chord (with the leading tone) at cadences; the modes never use V → I. |
 | `--tempo` | BPM (30–300) |
-| `--time` | `4/4`, `3/4` and `6/8` have hand-picked melody rhythms. Others (5/4, 12/8 …) use rhythms built from their beats. |
+| `--time` | `4/4`, `3/4` and `6/8` have hand-picked melody rhythms. Others (5/4, 12/8 …) use rhythms built from their beats. Default: the mood's suggested time (6/8 for Fleeting), otherwise 4/4. |
 | `--level` | `basic`, `intermediate` or `advanced`; see Levels above |
 | `--seed` | Same seed and options give the same song. Every run prints the seed it used. |
 | `--form` | Comma-separated list of sections: `intro, verse, chorus, verse2, chorus2, ending` |
 | `--chord-style` | `chords` (default; Chords only), `block` (With bass), `arpeggio` or `power` (Power chords). The older name `block-no-root` still works and means `chords`. |
-| `--mood` | `none` (default), `happy`, `sad`, `angry` or `eerie`. Without `--scale` or `--tempo`, the mood's suggested ones are used. |
+| `--mood` | `none` (default), `happy`, `sad`, `angry`, `eerie` or `fleeting`. Without `--scale`, `--tempo` or `--time`, the mood's suggested ones are used. |
 | `--phrasing` | `answer` (default): 4-bar questions and answers that land on the home chord. `loop`: repeat each progression, as before; use it to reproduce an older song from its seed. |
 | `--section-bars` | `8` (default) or `16` bars per verse and chorus |
 | `--bass`, `--drums` | Add the Bass and/or Drums guide track |
@@ -281,7 +291,7 @@ Pitch rules:
 |---|---|
 | `theory.py` | Keys, scales and modes, and correct note spelling. Builds chords from Roman numerals (`I`, `vi`, `V7`, `bVI`, `V7/vi`, `#iv°7`, `Isus4` …). |
 | `progressions.py` | Progression library by level, major/minor and section, and by mode (Dorian, Phrygian, Lydian, Mixolydian), the Verse 2 substitution rules (diatonic and modal interchange), and the answer phrase built from a progression |
-| `moods.py` | Moods: each mood's progressions and Verse 2 substitutions, melody style, chord loudness, bass and drum styles, and suggested scale and tempo |
+| `moods.py` | Moods: each mood's progressions and Verse 2 substitutions, melody style, chord loudness, bass and drum styles, and suggested scale, tempo and time |
 | `groove.py` | Bass and Drums guide tracks, and the Riff |
 | `voicing.py` | Picks the close-position voicing that moves least from the previous chord, and adds the left-hand root. 9th chords leave the root to the left hand (Am9 → A + C E G B). |
 | `rhythm.py` | Time signatures and the melody rhythm cells (sparse, medium, busy, cadence) |
@@ -308,6 +318,6 @@ python3 -m unittest discover -s tests -t .
 7. ✅ Question-and-answer phrasing; 8- or 16-bar verses and choruses
 8. ✅ Power chords and a Riff track
 9. ✅ Modes: Dorian, Phrygian, Lydian, Mixolydian
-10. A "Fleeting" mood (impermanence: Dorian, deceptive cadences, an unresolved ending)
+10. ✅ A "Fleeting" mood (impermanence: Dorian, deceptive cadences, an unresolved ending)
 11. A chorus that contrasts with the verse: its own rhythm, range, chords and accompaniment
 12. Polish: more melody rhythms and an optional bridge

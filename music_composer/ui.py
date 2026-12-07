@@ -25,7 +25,7 @@ from .moods import MOOD_IDS, MOODS, check_mood
 from .progressions import LEVEL_INFO, LEVELS, SCALE_INFO
 from .rhythm import TimeSig
 from .sheet import chord_sheet, file_stem, song_title
-from .theory import FAMILY, SCALES, Key
+from .theory import FAMILY, MODES, SCALES, Key
 
 STATIC = Path(__file__).parent / "static"
 STATIC_FILES = {
@@ -51,7 +51,9 @@ OPTIONS = {
     "sections": [{"id": k, "label": LABELS[k]} for k in SECTION_KINDS],
     "default_form": list(DEFAULT_FORM),
     "moods": [{"id": k, "label": MOODS[k]["label"], "hint": MOODS[k]["hint"],
-               "scale": MOODS[k]["scale"], "tempo": MOODS[k]["tempo"]} for k in MOOD_IDS],
+               "scale": MOODS[k]["scale"], "tempo": MOODS[k]["tempo"], "time": MOODS[k].get("time"),
+               # modes the mood has its own chords for (otherwise a mode's chords come from the mode)
+               "own_modes": [m for m in MOODS[k].get("progressions", {}) if m in MODES]} for k in MOOD_IDS],
     "guide_tracks": [{"id": "bass", "label": "Bass"}, {"id": "drums", "label": "Drums"},
                      {"id": "riff", "label": "Riff"}],
     "phrasings": [

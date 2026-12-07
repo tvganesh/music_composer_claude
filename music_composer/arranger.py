@@ -10,8 +10,9 @@ renders the parts:
 
 A mood (moods.py) swaps in its own progressions, melody style and groove;
 mood "none" is the original behaviour. In a mode (Dorian, Phrygian, Lydian,
-Mixolydian) the chords always come from the mode's library (progressions.py),
-and a mood shapes only the melody, groove and loudness.
+Mixolydian) the chords come from the mode's library (progressions.py), and a mood
+shapes only the melody, groove and loudness, unless the mood has its own chords
+for that mode (Fleeting in Dorian).
 
 Phrasing: "answer" (default) builds verses and choruses from 4-bar question and
 answer phrases: the question keeps its progression and ends open, the answer
@@ -173,7 +174,9 @@ def compose(key: Key, tempo: int, timesig: TimeSig, level: str = "basic", seed: 
     rng = random.Random(seed)
 
     plain = _plain if MOODS[mood].get("plain_chords") else (lambda token: token)
-    if key.mode in MODE_PROGRESSIONS:
+    # A mode uses its own library, unless the mood has chords for that mode (Fleeting in Dorian).
+    mode_lib = key.mode in MODE_PROGRESSIONS and key.mode not in MOODS[mood].get("progressions", {})
+    if mode_lib:
         mood_lib = None
         lib = {sec: [" ".join(plain(t) for t in spec.split()) for spec in specs]
                for sec, specs in MODE_PROGRESSIONS[key.mode]["basic" if level == "basic" else "rich"].items()}
@@ -181,7 +184,7 @@ def compose(key: Key, tempo: int, timesig: TimeSig, level: str = "basic", seed: 
         mood_lib = mood_progressions(mood, level, key.mode)
         lib = mood_lib or PROGRESSIONS[level][key.mode]
     progs = {k: parse_progression(rng.choice(lib[k])) for k in ("intro", "verse", "chorus", "ending")}
-    if key.mode in MODE_PROGRESSIONS:
+    if mode_lib:
         subs, modal = {plain(k): [plain(a) for a in alts]  # changes within the mode
                        for k, alts in MODE_SUBSTITUTIONS[key.mode].items()}, None
     elif mood_lib:

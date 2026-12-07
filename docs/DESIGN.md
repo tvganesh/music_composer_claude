@@ -1,7 +1,7 @@
 # Melodic Chordal Sequencer: Design Notes
 
 This document explains how the app writes a song: the chords, the melody, the three levels,
-the moods, the modes, and the extra tracks. It covers both **what** the app does and **why**,
+the moods (including Fleeting), the modes, and the extra tracks. It covers both **what** the app does and **why**,
 in musical terms. Every chord chart shown here is real output from the app.
 
 You don't need to read the code to follow it. The last section says where each idea lives in
@@ -388,15 +388,16 @@ With a mood, the **level** only chooses between two tiers of the mood's library:
 
 Each mood adjusts the same melody engine with a few dials:
 
-| Dial | What it means | Happy | Sad | Angry | Eerie |
-|---|---|---|---|---|---|
-| Busyness | how many notes per bar | medium to busy | sparse | busy | very sparse |
-| Shape | the line's direction | rising | falling | arch, riff-like | falling |
-| Step sizes | repeated notes / steps / leaps | some leaps | mostly steps | many repeats and leaps | mostly steps |
-| Register | higher or lower than normal | a bit higher | lower | normal | high and thin |
-| Loudness | | a bit louder | softer | much louder | very soft |
-| Note length | | detached (bouncy) | fully legato | short and punchy | fully legato |
-| Hook repeats | how often the hook repeats its first bar | often | sometimes | almost always | often |
+| Dial | What it means | Happy | Sad | Angry | Eerie | Fleeting |
+|---|---|---|---|---|---|---|
+| Busyness | how many notes per bar | medium to busy | sparse | busy | very sparse | medium, sparse answers |
+| Shape | the line's direction | rising | falling | arch, riff-like | falling | chorus climbs, then falls |
+| Step sizes | repeated notes / steps / leaps | some leaps | mostly steps | many repeats and leaps | mostly steps | mostly steps, a few reaching leaps |
+| Register | higher or lower than normal | a bit higher | lower | normal | high and thin | a bit higher |
+| Loudness | | a bit louder | softer | much louder | very soft | a little softer |
+| Note length | | detached (bouncy) | fully legato | short and punchy | fully legato | legato |
+| Hook repeats | how often the hook repeats its first bar | often | sometimes | almost always | often | sometimes |
+| Last note | | home | home | home | home | **not home** |
 
 ### Happy
 
@@ -486,10 +487,75 @@ Verse    Am(maj7)  Caug  Fm  Bm7♭5 | …  Am(maj7)
 Ending   Dm6  G#dim7  Am (2 bars)
 ```
 
+### Fleeting
+
+The idea: life is impermanent. We reach for permanence (heaven, rebirth, something that lasts),
+and it slips away; there is a quiet futility in the reaching. The mood is **not** angry or
+tragic. It's wistful and calm, like watching something you love drift past.
+
+- **Suggested:** Dorian, 72 BPM, **6/8** (the only mood that also sets the time signature). 6/8
+  gives a gentle rocking, like waves or breathing.
+- **Why Dorian:** it is minor, but its raised 6th (F♯ in A) lets light in. Sadness with
+  acceptance, rather than despair.
+- **Hovering chords:** sus2, sus4, add9 and maj7. These chords don't lean strongly anywhere;
+  they float. About one chord in five is a **sus chord**, and every song has them:
+  - most resolve inside the bar: **Dsus4 → D**, one beat each in 6/8. A suspension is a note
+    held over from before that then sinks into place. In Dorian the note it sinks to is F♯, the
+    mode's signature note, so the colour arrives *as* the resolution;
+  - some just hang (Gsus4, Csus2), never resolving;
+  - and the song's very last chord is often left suspended.
+- **Deceptive moves.** A **deceptive cadence** sets up the home chord and then lands somewhere
+  else. The ear expects home, and it slips away:
+  - major: **V → vi** (G → Am instead of G → C);
+  - minor: **V → VI** (E → F instead of E → Am);
+  - Dorian: **IV → III** (D → C instead of D → Am).
+
+  These happen inside the **questions**. The **answers still come home**, so each verse and
+  chorus feels complete. This is the "gentle" version: the song doesn't keep denying you home;
+  it lets you arrive, phrase by phrase.
+- **The ending never settles.** Only the very last chord is unresolved. It stops on a chord that
+  *contains* the home note but isn't the home chord (IV, IVsus2, vi or Vsus4 in major; iv, ivsus4
+  or VI in minor; **IV**, often suspended, in Dorian), and the melody's last note is another note
+  of that chord, not the home note.
+  In Dorian there's a particular irony: the song ends on IV, **the chord that led home every
+  time**, and this time home never comes.
+- **Melody:** mostly stepwise and legato. The chorus hook **climbs**, and its answer **falls
+  away**: reaching, then letting go.
+- **Groove:**
+  - bass: one long note per chord, lifting to the octave halfway through each chorus bar;
+  - drums: "brushes", the softest kit in the app (a quiet ride and kick, a cross-stick in the
+    middle of the bar, a soft pickup instead of a fill).
+- **Riff:** a nylon-string acoustic guitar.
+- **Best with:** the **Arpeggio** chord style.
+
+**Verse 2** changes one chord as usual, but never the chord that leads home (V, or IV in
+Dorian). The deceptive moves depend on that chord, so it always stays.
+
+C major, Intermediate, Fleeting (the question slips to Am7; the answer comes home):
+
+```
+Verse    Cmaj7  Fsus2  G7  Am7 | Cmaj7  Fsus2  G7  Cmaj7
+                       ^^^^^^ deceptive        ^^^^^^^^ home
+Ending   Dm7  Cadd9  Fsus2 (2 bars)            ← stops on IV, suspended; the melody ends on F
+```
+
+A Dorian, Basic, Fleeting:
+
+```
+Intro    Asus2  D  Asus2  Dsus2
+Verse    Am  Dsus4→D  C  D | Am  Dsus4→D  C D  Am   ← D → C slips; the answer's D → Am comes home
+Ending   Em  G  Dsus4 (2 bars)                       ← stops on IV, still suspended; the melody ends on G
+```
+
+In **Phrygian, Lydian and Mixolydian**, Fleeting has no chords of its own. The chords come
+from the mode, as for other moods, and end on the home chord. Its melody still ends on an
+open note, though, so the ending still hangs a little.
+
 ### Picking a mood in the app
 
-Choosing a mood also sets its **suggested scale and tempo**. You can change both afterwards.
-If you've already picked a mode that suits the mood, it is kept (section 10).
+Choosing a mood also sets its **suggested scale and tempo** (and, for Fleeting, 6/8). You can
+change them afterwards. If you've already picked a mode that suits the mood, it is kept
+(section 10).
 
 ---
 
@@ -607,13 +673,19 @@ In a mode, **the chords come from the mode**, and the mood shapes everything els
 melody, the groove and the loudness. For example, A Dorian + Sad gives Dorian chords with
 Sad's falling, soft melody and half-time drums.
 
-One exception: **Angry still drops major 7ths** in a mode (E Phrygian: Fmaj7 becomes F), for
-the same reason as before.
+Two exceptions:
+
+- **Angry still drops major 7ths** in a mode (E Phrygian: Fmaj7 becomes F), for the same reason
+  as before.
+- **Fleeting has its own Dorian chords** (section 9), because hovering chords and deceptive moves
+  are the heart of that mood.
+
 
 When you pick a mood, the app keeps a mode that suits it:
 
 - **Sad, Angry, Eerie** (minor moods) keep Dorian or Phrygian.
 - **Happy** (a major mood) keeps Lydian or Mixolydian.
+- **Fleeting** always picks Dorian.
 - Otherwise the mood switches to its suggested scale.
 
 ### Key signature in Logic
@@ -644,6 +716,7 @@ Both follow the song's chords and sections:
 | Sad | long notes, walking down into the next chord | half-time |
 | Angry | driving eighth-note roots | kick every beat, loud snare, tom fills |
 | Eerie | tonic pedal (one held note) | ritual: floor tom, kick, pedal hat, ride bell |
+| Fleeting | one long note per chord, the octave halfway in the chorus | brushes: soft ride and kick, cross-stick |
 
 Bass is on MIDI channel 3. Drums are on channel 10, using the General MIDI drum map, which
 Logic's Drum Kit Designer reads.
@@ -660,7 +733,7 @@ drops it, so the chorus stands out.
   it moves with the harmony, the way a guitarist's hand moves up the neck.
 - **Low register:** from E2, on the guitar's low strings.
 - **Guitar sound by mood:** distortion guitar (Angry), overdriven (None, Eerie), clean (Happy,
-  Sad). In Logic, put it through Amp Designer.
+  Sad), nylon-string acoustic (Fleeting). In Logic, put the electric ones through Amp Designer.
 
 It is on MIDI channel 4.
 
@@ -693,9 +766,9 @@ Because of this:
 - **Loop** phrasing reproduces every song made before question-and-answer phrasing existed;
 - adding the modes changed nothing for major and minor songs.
 
-Each time something was added, a check compared every major and minor song (all moods, levels,
-chord styles and phrasings) against the previous version, byte for byte. They matched every
-time. Your recorded songs are safe.
+Each time something was added, a check compared every existing song (all moods, levels,
+chord styles and phrasings; for Fleeting, 4,320 songs across all six scales) against the
+previous version, byte for byte. They matched every time. Your recorded songs are safe.
 
 ---
 
@@ -738,23 +811,17 @@ remember every setting.
 | 4 | **Moods and guide tracks** | Happy, Sad, Angry, Eerie; Bass and Drums guide tracks with a style per mood |
 | 5 | **Question and answer** | 4-bar questions and answers; 8- or 16-bar verses and choruses; Loop kept for old songs |
 | 6 | **Power chords and Riff** | Power chord style; the 2-bar Riff track; Angry lost its major 7ths; the new Sad intro (away from "Chim Chim Cher-ee") |
-| 7 | **Modes** | Dorian, Phrygian, Lydian, Mixolydian, each with its own chord library and home-coming chord; Angry keeps plain chords in modes too; 83 automated tests pass |
+| 7 | **Modes** | Dorian, Phrygian, Lydian, Mixolydian, each with its own chord library and home-coming chord; Angry keeps plain chords in modes too |
+| 8 | **Fleeting mood** | Hovering chords, deceptive moves inside the questions, an ending that doesn't settle; its own Dorian chords; 6/8 suggested; float bass and brush drums; 96 automated tests pass |
 
 ---
 
 ## 15. What's next
 
-1. **A "Fleeting" mood:** about impermanence, and the futility of clinging to permanence.
-   - Planned sound: Dorian by default, 66–76 BPM, 6/8.
-   - Sus and add9 chords, so the harmony feels like it's hovering.
-   - **Deceptive cadences:** a phrase sets up the home chord, then lands somewhere else (as if the
-     expected resolution slips away).
-   - A chorus melody that climbs and falls back.
-   - An arpeggio-friendly groove with long bass notes and soft drums.
-   - Recommended "gentle" version: phrases mostly come home, but the very **last chord stays
-     unresolved**. The song ends without quite arriving.
-2. **A chorus that contrasts with the verse:** its own rhythm, range, chords and accompaniment.
-3. **Polish:** more melody rhythms and an optional bridge.
+1. **A chorus that contrasts with the verse:** its own rhythm, range, chords and accompaniment.
+2. **Polish:** more melody rhythms and an optional bridge.
+3. Possibly a "strong" Fleeting variant, where answers also slip away and the song only
+   comes home once, or never.
 
 ---
 

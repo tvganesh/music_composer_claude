@@ -53,10 +53,11 @@ function linkParams() {
   for (const name of ["bass", "drums", "riff"]) {
     if (q.has(name)) out[name] = ["", "1", "true", "yes", "on"].includes(q.get(name).toLowerCase());
   }
-  // A mood in the link brings its suggested scale and tempo unless the link sets them too.
+  // A mood in the link brings its suggested scale, tempo and time unless the link sets them too.
   const mood = out.mood && (OPTS.moods || []).find((m) => m.id === out.mood);
   if (mood && mood.scale && !q.has("scale")) out.scale = mood.scale;
   if (mood && mood.tempo && !q.has("tempo")) out.tempo = mood.tempo;
+  if (mood && mood.time && !q.has("time")) out.time = mood.time;
   for (const name of ["tempo", "seed"]) {
     if (q.has(name)) out[name] = parseInt(q.get(name), 10);
   }
@@ -190,13 +191,14 @@ function setTempo(bpm) {
 function buildControls() {
   segmented($("mood"), OPTS.moods, params.mood, (v) => {
     params.mood = v;
-    // A mood suggests a scale and tempo; change them afterwards if you like. A mode of the
-    // suggested kind stays (Dorian is kept for Sad, which suggests minor).
+    // A mood suggests a scale and tempo (and maybe a time signature); change them afterwards if
+    // you like. A mode of the suggested kind stays (Dorian is kept for Sad, which suggests minor).
     const m = OPTS.moods.find((x) => x.id === v);
     if (m && m.scale && OPTS.scale_info[params.scale].family !== m.scale) {
       params.scale = m.scale; setPressed($("scale"), m.scale); showScaleHint();
     }
     if (m && m.tempo) setTempo(m.tempo);
+    if (m && m.time) { params.time = m.time; setPressed($("time"), m.time); }
     showMoodHint();
     showScaleHint();
     compose();
@@ -264,8 +266,11 @@ function showPhrasingHint() {
 function showScaleHint() {
   const info = OPTS.scale_info[params.scale];
   const isMode = !["major", "minor"].includes(params.scale);
-  $("scaleHint").textContent = !info ? "" : info.hint + (isMode && params.mood !== "none"
-    ? " With a mood, the chords come from the mode and the mood shapes the melody, groove and loudness." : "");
+  const mood = OPTS.moods.find((x) => x.id === params.mood);
+  const own = mood && (mood.own_modes || []).includes(params.scale);
+  $("scaleHint").textContent = !info ? "" : info.hint + (!isMode || params.mood === "none" ? ""
+    : own ? ` ${mood.label} has its own ${info.label} chords.`
+    : " With a mood, the chords come from the mode and the mood shapes the melody, groove and loudness.");
 }
 
 function showMoodHint() {

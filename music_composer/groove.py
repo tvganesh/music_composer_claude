@@ -9,11 +9,13 @@ the song's chords and sections, and the mood picks their style (moods.py):
           walk        long roots and fifths, walking down into the next chord (sad)
           drive       driving eighth-note roots with an octave at the end of the bar (angry)
           pedal       held notes, the tonic sustained under the intro and verses (eerie)
+          float       one long root per chord; in the chorus it lifts to the octave halfway (fleeting)
   drums   straight    kick, backbeat snare, eighth-note hi-hats (no mood)
           pop         straight, with a pushed kick, claps and open hats in the chorus (happy)
           halftime    kick on 1, cross-stick or snare on 3, soft hats or ride (sad)
           drive       kick on every beat (every eighth in the chorus), loud snare, tom fills (angry)
           ritual      floor tom and kick pulses, pedal hi-hat, low toms and ride bell (eerie)
+          brush       barely there: a soft ride and kick, a cross-stick in the middle of the bar (fleeting)
   riff    a 2-bar guitar riff that follows the chords in the intro, verses and ending
           (riff_part; any mood, with the mood's guitar sound)
 
@@ -37,8 +39,8 @@ EPS = 1e-6
 KICK, STICK, SNARE, CLAP, FLOOR_TOM, CLOSED_HAT, PEDAL_HAT = 36, 37, 38, 39, 41, 42, 44
 LOW_TOM, OPEN_HAT, MID_TOM, CRASH, HIGH_TOM, RIDE, RIDE_BELL = 45, 46, 47, 49, 50, 51, 53
 
-BASS_STYLES = ("root-fifth", "bounce", "walk", "drive", "pedal")
-DRUM_STYLES = ("straight", "pop", "halftime", "drive", "ritual")
+BASS_STYLES = ("root-fifth", "bounce", "walk", "drive", "pedal", "float")
+DRUM_STYLES = ("straight", "pop", "halftime", "drive", "ritual", "brush")
 
 BASS_LOW = 28  # roots sit in E1..D#2
 BASS_VELOCITY = {"intro": 64, "verse": 74, "verse2": 76, "chorus": 86, "chorus2": 88, "ending": 80}
@@ -46,7 +48,7 @@ INTENSITY = {"intro": "light", "verse": "main", "verse2": "main",
              "chorus": "full", "chorus2": "full", "ending": "full"}
 LOUDNESS = {"light": 0.82, "main": 1.0, "full": 1.06}
 CRASH_SECTIONS = ("verse2", "chorus", "chorus2", "ending")
-GATE = {"root-fifth": 0.96, "bounce": 0.82, "walk": 0.98, "drive": 0.72, "pedal": 0.98}
+GATE = {"root-fifth": 0.96, "bounce": 0.82, "walk": 0.98, "drive": 0.72, "pedal": 0.98, "float": 0.98}
 
 
 def _bass_root(chord) -> int:
@@ -66,8 +68,11 @@ def _bass_bar(style: str, ts: TimeSig, intensity: str, root: int, fifth: int) ->
     """One bar of (offset, length, pitch), offsets from the chord's start."""
     G, g, bar = ts.groups, ts.group_quarters, ts.bar_quarters
     octave = root + 12
-    if style == "pedal":
+    if style == "pedal" or (style == "float" and (intensity != "full" or G == 1)):
         return [(0.0, bar, root)]
+    if style == "float":  # the chorus: root, then the octave from the middle of the bar
+        split = (G + 1) // 2 * g
+        return [(0.0, split, root), (split, bar - split, octave)]
     if style == "drive":
         if intensity == "light":
             return [(k * g, g, root) for k in range(G)]
@@ -217,6 +222,14 @@ def _drum_bar(style: str, ts: TimeSig, intensity: str, bar_no: int) -> list:
             for k in range(1, G):
                 if k not in back:
                     hit(k, 0, PEDAL_HAT, 42)
+    elif style == "brush":
+        if light:
+            hats(RIDE, down=34, every_sub=False)
+            return hits
+        hit(0, 0, KICK, 64 if full else 54)
+        hats(RIDE, down=54 if full else 44, off=38, every_sub=full)
+        if mid is not None:
+            hit(mid, 0, SNARE if full else STICK, 60 if full else 50)
     else:
         raise ValueError(f"Unknown drum style {style!r}")
     return hits
@@ -234,6 +247,8 @@ def _with_fill(style: str, ts: TimeSig, hits: list) -> list:
     at = (G - 1) * gq
     if style == "halftime":  # a gentle pickup, no fill
         return hits + [(at + (n - 1) * gq / n, SNARE, 60)]
+    if style == "brush":  # just a soft pickup into the next section
+        return hits + [(at + (n - 1) * gq / n, STICK, 46)]
     step = _fill_step(ts)
     k = int(round(gq / step))
     kept = [h for h in hits if h[0] < at - EPS]
@@ -254,8 +269,8 @@ def drum_part(sections: list, ts: TimeSig, style: str, rng: random.Random) -> li
         raise ValueError(f"Unknown drum style {style!r}")
     bar = ts.bar_quarters
     final = [sl for sec in sections for sl in sec.slots][-1].start
-    soft = style in ("halftime", "ritual")
-    crash_vel = {"halftime": 72, "ritual": 58}.get(style, 104)
+    soft = style in ("halftime", "ritual", "brush")
+    crash_vel = {"halftime": 72, "ritual": 58, "brush": 56}.get(style, 104)
     raw = []
     for si, sec in enumerate(sections):
         end = sec.start + sec.bars * bar
