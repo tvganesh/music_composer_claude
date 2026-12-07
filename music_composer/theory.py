@@ -4,6 +4,13 @@ Roman numerals are interpreted against the key's own scale (natural minor for
 minor keys). The *case* of the numeral sets the chord quality, so in C minor
 "v" is G minor and "V" is G major (the harmonic-minor dominant).
 
+Modes: besides major (Ionian) and minor (Aeolian), a key can be Dorian,
+Phrygian, Lydian or Mixolydian. Their numerals are named the way musicians
+name modal chords, against the parallel major or minor scale: Dorian and
+Phrygian against natural minor (A Dorian's D major is "IV", A Phrygian's
+Bb is "bII"), Lydian and Mixolydian against major (C Lydian's D major is "II",
+C Mixolydian's Bb is "bVII"). The melody still uses the mode's own notes.
+
 Supported examples: I, vi, V7, ii7, Imaj7, vii°, ii°7, viiø7, IVsus2, V7sus4,
 Iadd9, bVI, bVII, #iv°7, and secondary chords such as V7/vi or vii°7/V.
 """
@@ -16,10 +23,19 @@ LETTERS = "CDEFGAB"
 LETTER_PC = {"C": 0, "D": 2, "E": 4, "F": 5, "G": 7, "A": 9, "B": 11}
 
 SCALES = {
-    "major": (0, 2, 4, 5, 7, 9, 11),
-    "minor": (0, 2, 3, 5, 7, 8, 10),  # natural minor
+    "major": (0, 2, 4, 5, 7, 9, 11),       # Ionian
+    "minor": (0, 2, 3, 5, 7, 8, 10),       # natural minor (Aeolian)
+    "dorian": (0, 2, 3, 5, 7, 9, 10),      # minor with a raised 6th
+    "phrygian": (0, 1, 3, 5, 7, 8, 10),    # minor with a flat 2nd
+    "lydian": (0, 2, 4, 6, 7, 9, 11),      # major with a raised 4th
+    "mixolydian": (0, 2, 4, 5, 7, 9, 10),  # major with a flat 7th
 }
 MAJOR = SCALES["major"]
+MODES = ("dorian", "phrygian", "lydian", "mixolydian")  # the church modes beyond major and minor
+# Major or minor: which parallel scale a mode's numerals, key signature and fallbacks follow.
+FAMILY = {"major": "major", "minor": "minor", "dorian": "minor", "phrygian": "minor",
+          "lydian": "major", "mixolydian": "major"}
+MODE_ALIASES = {"ionian": "major", "aeolian": "minor"}
 
 # Key signatures along the circle of fifths (index - 7 = number of sharps/flats).
 _MAJOR_FIFTHS = ["Cb", "Gb", "Db", "Ab", "Eb", "Bb", "F", "C", "G", "D", "A", "E", "B", "F#", "C#"]
@@ -62,6 +78,7 @@ class Key:
 
     def __post_init__(self):
         object.__setattr__(self, "tonic", normalize_note(self.tonic))
+        object.__setattr__(self, "mode", MODE_ALIASES.get(self.mode, self.mode))
         if self.mode not in SCALES:
             raise ValueError(f"Unknown mode {self.mode!r}; use one of {sorted(SCALES)}")
 
@@ -78,12 +95,24 @@ class Key:
         return SCALES[self.mode]
 
     @property
+    def family(self) -> str:
+        """'major' or 'minor': the parallel scale a mode is compared with."""
+        return FAMILY[self.mode]
+
+    @property
+    def numeral_scale(self) -> tuple:
+        """The scale Roman numerals are counted against (see the module docstring)."""
+        return SCALES[self.family]
+
+    @property
     def name(self) -> str:
         return f"{self.tonic} {self.mode}"
 
     def key_signature(self) -> int:
-        """Number of sharps (positive) or flats (negative), as used by MIDI."""
-        table = _MAJOR_FIFTHS if self.mode == "major" else _MINOR_FIFTHS
+        """Number of sharps (positive) or flats (negative), as used by MIDI. A mode
+        uses its parallel major or minor key (A Dorian: A minor), so Logic shows
+        the right home note; the mode's own notes appear as accidentals."""
+        table = _MAJOR_FIFTHS if self.family == "major" else _MINOR_FIFTHS
         if self.tonic in table:
             return table.index(self.tonic) - 7
         # Theoretical key such as D# major: use the enharmonic key with fewest accidentals.
@@ -172,10 +201,10 @@ def parse_roman(token: str, key: Key) -> Chord:
     if target:
         # Secondary chord: numeral is relative to the major scale of the target's root.
         t_acc, t_num, _ = _split_numeral(target)
-        t_letter, t_pc = _root(t_acc, t_num, key.letter_idx, key.tonic_pc, key.scale)
+        t_letter, t_pc = _root(t_acc, t_num, key.letter_idx, key.tonic_pc, key.numeral_scale)
         letter, pc = _root(acc, numeral, t_letter, t_pc, MAJOR)
     else:
-        letter, pc = _root(acc, numeral, key.letter_idx, key.tonic_pc, key.scale)
+        letter, pc = _root(acc, numeral, key.letter_idx, key.tonic_pc, key.numeral_scale)
 
     upper_iv, lower_iv, upper_sym, lower_sym = _QUALITIES[suffix]
     is_upper = numeral.isupper()

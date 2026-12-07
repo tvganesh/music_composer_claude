@@ -8,6 +8,9 @@ sounds familiar but not identical. At Basic that is a diatonic substitution from
 SUBSTITUTIONS; at Intermediate and Advanced it is modal interchange (a chord
 borrowed from the parallel key, MODAL_SUBSTITUTIONS) whenever the verse allows.
 Chorus 2 repeats the chorus progression.
+
+The church modes (Dorian, Phrygian, Lydian, Mixolydian) have their own library,
+MODE_PROGRESSIONS, with Basic (triads) and rich (Intermediate and Advanced) tiers.
 """
 from __future__ import annotations
 
@@ -114,6 +117,112 @@ MODAL_SUBSTITUTIONS = {
 }
 MODAL_LEVELS = ("intermediate", "advanced")
 
+# Church modes (Key modes beyond major and minor). Every chord is diatonic to the
+# mode, there is no major V, and phrases lean on the mode's signature chord:
+#   Dorian      i -> IV       (Am -> D: the raised 6th)        answers come home from IV
+#   Phrygian    i -> bII      (Am -> Bb: the flat 2nd)         answers come home from bII
+#   Lydian      I -> II       (C -> D: the raised 4th)         answers come home from II
+#   Mixolydian  I -> bVII     (C -> Bb: the flat 7th)          answers come home from bVII
+# Numerals follow the parallel minor (Dorian, Phrygian) or major (Lydian,
+# Mixolydian), as in theory.py. "basic" is triads (the Basic level); "rich" adds
+# sevenths, 9ths and add9 (Intermediate and Advanced).
+MODE_PROGRESSIONS = {
+    "dorian": {
+        "basic": {
+            "intro":  ["i IV i IV", "i VII IV i", "i v IV i"],
+            "verse":  ["i IV VII IV", "i III VII IV", "i v IV VII", "i VII III IV"],
+            "chorus": ["III VII i IV", "IV III VII IV", "v IV VII IV"],
+            "ending": ["VII IV i:2", "v IV i:2", "ii IV i:2"],
+        },
+        "rich": {
+            "intro":  ["i9 IV9 i9 IV9", "i7 VIImaj7 IV7 i7", "i7 v7 IVadd9 i7"],
+            "verse":  ["i7 IV7 VIImaj7 IV9", "i9 IIImaj7 VIImaj7 IV7", "i7 v7 IVadd9 VIImaj7",
+                       "i7 ii7 IIImaj7 IV7"],
+            "chorus": ["IIImaj7 VIImaj7 i7 IV7", "IVadd9 IIImaj7 VIImaj7 IV7", "v7 IV9 VIImaj7 IV7"],
+            "ending": ["VIImaj7 IV9 i9:2", "v7 IV7 i9:2", "ii7 IV7 i9:2"],
+        },
+    },
+    "phrygian": {
+        "basic": {
+            "intro":  ["i bII i bII", "i bII III bII", "i vii VI bII"],
+            "verse":  ["i bII III bII", "i vii VI bII", "i iv III bII", "i III iv vii"],
+            "chorus": ["VI vii i bII", "III vii VI bII", "iv VI vii bII"],
+            "ending": ["vii bII i:2", "iv bII i:2", "VI bII i:2"],
+        },
+        "rich": {
+            "intro":  ["i7 bIImaj7 i7 bIImaj7", "i7 bIImaj7 III7 bIImaj7", "isus4 i7 bIIadd9 i7"],
+            "verse":  ["i7 bIImaj7 III7 bIImaj7", "i7 vii7 VImaj7 bIImaj7", "i7 iv7 III7 bIImaj7",
+                       "i7 III7 iv7 vii7"],
+            "chorus": ["VImaj7 vii7 i7 bIImaj7", "III7 vii7 VImaj7 bIIadd9", "iv7 VImaj7 vii7 bIImaj7"],
+            "ending": ["vii7 bIImaj7 i7:2", "iv7 bIImaj7 i:2", "VImaj7 bIImaj7 isus4 i"],
+        },
+    },
+    "lydian": {
+        "basic": {
+            "intro":  ["I II I II", "I II iii II", "I vi II I"],
+            "verse":  ["I II iii II", "I vi vii II", "I II V vi", "I iii vii II"],
+            "chorus": ["vi vii V II", "iii vi V II", "V vi vii II"],
+            "ending": ["vii II I:2", "vi II I:2", "V II I:2"],
+        },
+        "rich": {
+            "intro":  ["Imaj7 II7 Imaj7 II7", "Imaj9 IIadd9 vii7 IIadd9", "Isus2 II7 Imaj7 II7"],
+            "verse":  ["Imaj7 II7 iii7 II7", "Imaj9 vi7 vii7 II7", "Imaj7 IIadd9 Vmaj7 vi7",
+                       "Imaj7 iii7 vii7 II7"],
+            "chorus": ["vi7 vii7 Vmaj7 II7", "iii7 vi7 Vmaj7 IIadd9", "Vmaj7 vi7 vii7 II7"],
+            "ending": ["vii7 II7 Imaj7:2", "vi7 IIadd9 Imaj9:2", "Vmaj7 II7 Imaj7:2"],
+        },
+    },
+    "mixolydian": {
+        "basic": {
+            "intro":  ["I bVII IV I", "I bVII I bVII", "I v IV I"],
+            "verse":  ["I bVII IV bVII", "I v IV bVII", "I IV v bVII", "I vi IV bVII"],
+            "chorus": ["IV bVII I IV", "vi IV v bVII", "bVII IV I bVII"],
+            "ending": ["IV bVII I:2", "v bVII I:2", "bVII IV I:2"],
+        },
+        "rich": {
+            "intro":  ["I7 bVIIadd9 IVadd9 I7", "Iadd9 bVIImaj7 Iadd9 bVIImaj7", "I9 v7 IVmaj7 I9"],
+            "verse":  ["Iadd9 bVIImaj7 IVmaj7 bVIIadd9", "I7 v7 IVadd9 bVIImaj7", "Iadd9 IVmaj7 v7 bVIImaj7",
+                       "I7 vi7 IVmaj7 bVIIadd9"],
+            "chorus": ["IVmaj7 bVIImaj7 Iadd9 IVadd9", "vi7 IVmaj7 v7 bVIImaj7", "bVIIadd9 IVmaj7 I7 bVIImaj7"],
+            "ending": ["IVmaj7 bVIImaj7 Iadd9:2", "v7 bVIIadd9 I:2", "bVIImaj7 IVadd9 I9:2"],
+        },
+    },
+}
+
+# Verse 2 changes one chord for another of the same mode (both tiers in one table).
+MODE_SUBSTITUTIONS = {
+    "dorian": {"IV": ["ii"], "ii": ["IV"], "VII": ["v", "III"], "III": ["VII"], "v": ["VII"],
+               "IV7": ["ii7"], "IV9": ["ii7"], "IVadd9": ["ii7"], "ii7": ["IV7"],
+               "VIImaj7": ["v7", "IIImaj7"], "IIImaj7": ["VIImaj7"], "v7": ["VIImaj7"]},
+    "phrygian": {"bII": ["vii"], "III": ["VI"], "VI": ["iv", "III"], "iv": ["VI"], "vii": ["III"],
+                 "bIImaj7": ["vii7"], "bIIadd9": ["vii7"], "III7": ["VImaj7"], "VImaj7": ["iv7", "III7"],
+                 "iv7": ["VImaj7"], "vii7": ["III7"]},
+    "lydian": {"II": ["vii"], "vii": ["II"], "iii": ["vi"], "vi": ["iii"], "V": ["iii"],
+               "II7": ["vii7"], "IIadd9": ["vii7"], "vii7": ["II7"], "iii7": ["vi7"], "vi7": ["iii7"],
+               "Vmaj7": ["iii7"]},
+    "mixolydian": {"bVII": ["v"], "v": ["bVII"], "IV": ["ii", "vi"], "vi": ["IV"], "ii": ["IV"],
+                   "bVIImaj7": ["v7"], "bVIIadd9": ["v7"], "v7": ["bVIImaj7"], "IVmaj7": ["ii7"],
+                   "IVadd9": ["ii7"], "vi7": ["IVmaj7"], "ii7": ["IVmaj7"]},
+}
+
+# The chord an answer phrase comes home from, (Basic, Intermediate/Advanced).
+MODE_CADENCE = {"dorian": ("IV", "IV7"), "phrygian": ("bII", "bIImaj7"),
+                "lydian": ("II", "II7"), "mixolydian": ("bVII", "bVIImaj7")}
+
+# What each scale sounds like, for the web app and the README.
+SCALE_INFO = {
+    "major": ("Major", "Major (Ionian): bright and settled. Phrases come home from V."),
+    "minor": ("Minor", "Minor (Aeolian): sad and serious. Phrases come home from the major V."),
+    "dorian": ("Dorian", "Minor with a raised 6th (F♯ in A minor): wistful, hopeful sadness. "
+                         "Its signature is i → IV (Am → D), and phrases come home from IV."),
+    "phrygian": ("Phrygian", "Minor with a flat 2nd (B♭ in A minor): dark, Spanish, menacing. "
+                             "Phrases come home from ♭II (B♭ → Am)."),
+    "lydian": ("Lydian", "Major with a raised 4th (F♯ in C major): dreamy, floating, full of wonder. "
+                         "Phrases come home from II (D → C)."),
+    "mixolydian": ("Mixolydian", "Major with a flat 7th (B♭ in C major): earthy, rock and folk. "
+                                 "Phrases come home from ♭VII (B♭ → C)."),
+}
+
 LEVELS = tuple(PROGRESSIONS)
 
 
@@ -165,9 +274,13 @@ _CADENTIAL = {"V", "VII", "#VII", "bVII", "IV", "#IV", "II", "bII"}
 
 def home_chords(verse: list, mode: str, rich: bool) -> tuple:
     """(tonic, dominant) tokens for answer phrases: the verse's own opening tonic
-    (keeping its colour, e.g. i7 or Imaj9) unless it is a sus chord, and V or V7."""
+    (keeping its colour, e.g. i7 or Imaj9) unless it is a sus chord, and the chord
+    that leads home: V or V7, or a mode's signature chord (MODE_CADENCE)."""
     first = verse[0][0]
-    tonic = first if is_tonic(first) and "sus" not in first else ("I" if mode == "major" else "i")
+    upper = mode in ("major", "lydian", "mixolydian")
+    tonic = first if is_tonic(first) and "sus" not in first else ("I" if upper else "i")
+    if mode in MODE_CADENCE:
+        return tonic, MODE_CADENCE[mode][1 if rich else 0]
     return tonic, "V7" if rich else "V"
 
 

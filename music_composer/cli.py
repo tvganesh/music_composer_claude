@@ -1,6 +1,7 @@
 """Command-line entry point.
 
     python3 -m music_composer --key D --scale minor --tempo 92 --time 6/8 --level basic
+    python3 -m music_composer --key A --scale dorian --tempo 72 --time 6/8 --level intermediate
     python3 -m music_composer --key A --mood eerie --bass --drums
     python3 -m music_composer --key E --mood angry --chord-style power --riff --bass --drums
 """
@@ -16,7 +17,7 @@ from .moods import MOOD_IDS, MOODS, NONE
 from .progressions import LEVELS
 from .rhythm import TimeSig
 from .sheet import chord_sheet, file_stem, song_json, song_title
-from .theory import Key
+from .theory import MODE_ALIASES, SCALES, Key
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -26,8 +27,9 @@ def build_parser() -> argparse.ArgumentParser:
                     "for Logic Pro.",
     )
     p.add_argument("--key", default="C", help="tonic note, e.g. C, F#, Bb (default C)")
-    p.add_argument("--scale", choices=["major", "minor"],
-                   help="default: the mood's suggested scale, otherwise major")
+    p.add_argument("--scale", choices=list(SCALES) + list(MODE_ALIASES),
+                   help="major, minor or a mode: dorian, phrygian, lydian, mixolydian (ionian and aeolian "
+                        "mean major and minor). Default: the mood's suggested scale, otherwise major")
     p.add_argument("--tempo", type=int, help="BPM (default: the mood's suggested tempo, otherwise 100)")
     p.add_argument("--time", default="4/4", help="time signature: 4/4, 3/4, 6/8 (others use a generic feel)")
     p.add_argument("--level", choices=["basic", "intermediate", "advanced"], default="basic",

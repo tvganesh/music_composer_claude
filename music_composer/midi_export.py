@@ -49,7 +49,7 @@ def song_to_midi(song, title: str = "") -> bytes:
         (0, 0, _meta(0x03, (title or key.name).encode("utf-8"))),
         (0, 1, _meta(0x51, int(round(60_000_000 / song.tempo)).to_bytes(3, "big"))),
         (0, 1, _meta(0x58, bytes([ts.num, ts.den.bit_length() - 1, ts.midi_clocks_per_click, 8]))),
-        (0, 1, _meta(0x59, struct.pack(">bB", key.key_signature(), 0 if key.mode == "major" else 1))),
+        (0, 1, _meta(0x59, struct.pack(">bB", key.key_signature(), 0 if key.family == "major" else 1))),
     ]
     for sec in song.sections:
         conductor.append((_tick(sec.start), 1, _meta(0x06, sec.label.encode("utf-8"))))

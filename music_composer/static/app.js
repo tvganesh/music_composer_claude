@@ -60,6 +60,7 @@ function linkParams() {
   for (const name of ["tempo", "seed"]) {
     if (q.has(name)) out[name] = parseInt(q.get(name), 10);
   }
+  if (out.scale) out.scale = { ionian: "major", aeolian: "minor" }[out.scale.toLowerCase()] || out.scale.toLowerCase();
   if (q.has("bars")) out.section_bars = parseInt(q.get("bars"), 10);
   if (q.has("form")) out.form = q.get("form").split(",").map((x) => x.trim());
   if (out.chord_style) out.v = 2;
@@ -189,11 +190,15 @@ function setTempo(bpm) {
 function buildControls() {
   segmented($("mood"), OPTS.moods, params.mood, (v) => {
     params.mood = v;
-    // A mood suggests a scale and tempo; change them afterwards if you like.
+    // A mood suggests a scale and tempo; change them afterwards if you like. A mode of the
+    // suggested kind stays (Dorian is kept for Sad, which suggests minor).
     const m = OPTS.moods.find((x) => x.id === v);
-    if (m && m.scale) { params.scale = m.scale; setPressed($("scale"), m.scale); }
+    if (m && m.scale && OPTS.scale_info[params.scale].family !== m.scale) {
+      params.scale = m.scale; setPressed($("scale"), m.scale); showScaleHint();
+    }
     if (m && m.tempo) setTempo(m.tempo);
     showMoodHint();
+    showScaleHint();
     compose();
   });
   showMoodHint();
@@ -203,8 +208,9 @@ function buildControls() {
   keySel.value = params.key;
   keySel.addEventListener("change", () => { params.key = keySel.value; compose(); });
 
-  segmented($("scale"), OPTS.scales.map((s) => ({ id: s, label: s[0].toUpperCase() + s.slice(1) })),
-    params.scale, (v) => { params.scale = v; compose(); });
+  segmented($("scale"), OPTS.scales.map((s) => ({ id: s, label: OPTS.scale_info[s].label })),
+    params.scale, (v) => { params.scale = v; showScaleHint(); compose(); });
+  showScaleHint();
 
   const tempo = $("tempo");
   tempo.min = OPTS.tempo.min; tempo.max = OPTS.tempo.max; tempo.value = params.tempo;
@@ -253,6 +259,13 @@ function buildControls() {
 function showPhrasingHint() {
   const p = OPTS.phrasings.find((x) => x.id === params.phrasing);
   $("phrasingHint").textContent = p ? p.hint : "";
+}
+
+function showScaleHint() {
+  const info = OPTS.scale_info[params.scale];
+  const isMode = !["major", "minor"].includes(params.scale);
+  $("scaleHint").textContent = !info ? "" : info.hint + (isMode && params.mood !== "none"
+    ? " With a mood, the chords come from the mode and the mood shapes the melody, groove and loudness." : "");
 }
 
 function showMoodHint() {

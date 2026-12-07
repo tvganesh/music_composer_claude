@@ -9,7 +9,9 @@ renders the parts:
   Riff    optional 2-bar guitar riff in the intro, verses and ending (see groove.py)
 
 A mood (moods.py) swaps in its own progressions, melody style and groove;
-mood "none" is the original behaviour.
+mood "none" is the original behaviour. In a mode (Dorian, Phrygian, Lydian,
+Mixolydian) the chords always come from the mode's library (progressions.py),
+and a mood shapes only the melody, groove and loudness.
 
 Phrasing: "answer" (default) builds verses and choruses from 4-bar question and
 answer phrases: the question keeps its progression and ends open, the answer
@@ -21,13 +23,14 @@ Times are in quarter notes from the start of the song.
 from __future__ import annotations
 
 import random
+import re
 from dataclasses import dataclass, field
 
 from .groove import bass_part, drum_part, riff_part
 from .melody import generate_melody
 from .moods import MOODS, NONE, check_mood, mood_progressions, mood_substitutions
-from .progressions import (MODAL_LEVELS, MODAL_SUBSTITUTIONS, PROGRESSIONS, SUBSTITUTIONS, answer_phrase,
-                           fill_bars, home_chords, parse_progression, substitute)
+from .progressions import (MODAL_LEVELS, MODAL_SUBSTITUTIONS, MODE_PROGRESSIONS, MODE_SUBSTITUTIONS, PROGRESSIONS,
+                           SUBSTITUTIONS, answer_phrase, fill_bars, home_chords, parse_progression, substitute)
 from .rhythm import TimeSig, arpeggio_pattern
 from .theory import Chord, Key, parse_roman
 from .voicing import left_hand_root, voice_chord, voice_root_position
@@ -106,6 +109,14 @@ class Song:
         return any(t.name == name for t in self.tracks)
 
 
+def _plain(token: str) -> str:
+    """Drop a major seventh for moods that want plain chords ('VImaj7' -> 'VI',
+    'Imaj9' -> 'Iadd9'); minor-major chords ('imaj7') keep their colour."""
+    if re.match(r"[b#]?[iv]", token):
+        return token
+    return token.replace("maj9", "add9").replace("maj7", "")
+
+
 def _section_plan(kind: str, progs: dict, subs: dict, rng: random.Random, modal: dict = None,
                   modal_rng: random.Random = None, phrasing: str = "loop", bars: int = 8,
                   home: tuple = ("I", "V")) -> list:
@@ -161,17 +172,26 @@ def compose(key: Key, tempo: int, timesig: TimeSig, level: str = "basic", seed: 
         seed = random.randrange(1_000_000)
     rng = random.Random(seed)
 
-    mood_lib = mood_progressions(mood, level, key.mode)
-    lib = mood_lib or PROGRESSIONS[level][key.mode]
+    plain = _plain if MOODS[mood].get("plain_chords") else (lambda token: token)
+    if key.mode in MODE_PROGRESSIONS:
+        mood_lib = None
+        lib = {sec: [" ".join(plain(t) for t in spec.split()) for spec in specs]
+               for sec, specs in MODE_PROGRESSIONS[key.mode]["basic" if level == "basic" else "rich"].items()}
+    else:
+        mood_lib = mood_progressions(mood, level, key.mode)
+        lib = mood_lib or PROGRESSIONS[level][key.mode]
     progs = {k: parse_progression(rng.choice(lib[k])) for k in ("intro", "verse", "chorus", "ending")}
-    if mood_lib:
+    if key.mode in MODE_PROGRESSIONS:
+        subs, modal = {plain(k): [plain(a) for a in alts]  # changes within the mode
+                       for k, alts in MODE_SUBSTITUTIONS[key.mode].items()}, None
+    elif mood_lib:
         subs, modal = mood_substitutions(mood, key.mode), None  # the mood's own Verse 2 changes
     else:
         subs = SUBSTITUTIONS[level][key.mode]
         # Modal interchange uses its own random stream, so adding it didn't change any song's melody.
         modal = MODAL_SUBSTITUTIONS[key.mode] if level in MODAL_LEVELS else None
     modal_rng = random.Random(f"modal-{seed}")
-    home = home_chords(progs["verse"], key.mode, level != "basic")
+    home = tuple(plain(t) for t in home_chords(progs["verse"], key.mode, level != "basic"))
 
     bar_q = timesig.bar_quarters
     sections, t = [], 0.0

@@ -208,6 +208,7 @@ MOODS = {
         "chord_velocity": 12,
         "bass": "drive",
         "riff_program": 30,  # GM 31: Distortion Guitar
+        "plain_chords": True,  # in a mode too: Cmaj7 -> C, Bbmaj7 -> Bb
         "drums": "drive",
     },
 

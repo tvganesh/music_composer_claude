@@ -22,10 +22,10 @@ from .arranger import (CHORD_STYLES, DEFAULT_CHORD_STYLE, DEFAULT_FORM, DEFAULT_
                        SECTION_KINDS, SECTION_LENGTHS, STYLE_ALIASES, compose)
 from .midi_export import song_to_midi
 from .moods import MOOD_IDS, MOODS, check_mood
-from .progressions import LEVEL_INFO, LEVELS
+from .progressions import LEVEL_INFO, LEVELS, SCALE_INFO
 from .rhythm import TimeSig
 from .sheet import chord_sheet, file_stem, song_title
-from .theory import Key
+from .theory import FAMILY, SCALES, Key
 
 STATIC = Path(__file__).parent / "static"
 STATIC_FILES = {
@@ -38,7 +38,8 @@ MAX_BODY = 64 * 1024
 
 OPTIONS = {
     "keys": ["C", "C#", "Db", "D", "Eb", "E", "F", "F#", "Gb", "G", "Ab", "A", "Bb", "B"],
-    "scales": ["major", "minor"],
+    "scales": list(SCALES),
+    "scale_info": {s: {"label": SCALE_INFO[s][0], "hint": SCALE_INFO[s][1], "family": FAMILY[s]} for s in SCALES},
     "times": ["4/4", "3/4", "6/8", "2/4", "5/4", "12/8"],
     "levels": [{"id": lvl, "label": lvl.capitalize(), "available": lvl in LEVELS, "hint": LEVEL_INFO[lvl]}
                for lvl in ("basic", "intermediate", "advanced")],

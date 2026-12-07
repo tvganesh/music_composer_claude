@@ -1,8 +1,8 @@
 # Melodic Chordal Sequencer
 
 Generates a **chord sequence and a melody** for a whole song and writes them as a MIDI file
-for Logic Pro. You choose the key, scale, tempo, time signature, level and, if you like, a
-**mood** (happy, sad, angry, eerie). The song form is Intro → Verse 1 → Chorus → Verse 2 → Ending.
+for Logic Pro. You choose the key, scale (major, minor or a **mode**: Dorian, Phrygian, Lydian,
+Mixolydian), tempo, time signature, level and, if you like, a **mood** (happy, sad, angry, eerie). The song form is Intro → Verse 1 → Chorus → Verse 2 → Ending.
 
 You can also add **Bass and Drums guide tracks** to hear the groove while you write. They're
 meant to be replaced: delete them in Logic and let the Session Players play bass and drums
@@ -72,6 +72,33 @@ but new:
 The melody keeps its rhythm and shape. Only the notes over the borrowed chord, and the few
 that follow on from them, change (E → E♭ over A♭maj7, for example). Everything after Verse 2
 stays the same.
+
+### Scales and modes
+
+Besides **Major** (Ionian) and **Minor** (Aeolian) you can pick one of four modes. Each has one
+note that sets it apart, and a chord built on that note that gives it its sound:
+
+| Scale | Notes (in A or C) | Signature | Sounds | Phrases come home from |
+|---|---|---|---|---|
+| **Dorian** | A B C D E **F♯** G: minor with a raised 6th | i → **IV** (Am → D) | wistful, hopeful sadness | IV (D → Am) |
+| **Phrygian** | A **B♭** C D E F G: minor with a flat 2nd | i → **♭II** (Am → B♭) | dark, Spanish, menacing | ♭II (B♭ → Am) |
+| **Lydian** | C D E **F♯** G A B: major with a raised 4th | I → **II** (C → D) | dreamy, floating, wonder | II (D → C) |
+| **Mixolydian** | C D E F G A **B♭**: major with a flat 7th | I → **♭VII** (C → B♭) | earthy, rock and folk | ♭VII (B♭ → C) |
+
+In a mode every chord and every melody note belongs to the mode, and there is no V → I cadence
+(that would pull the song back to plain major or minor). Question-and-answer phrases come home
+from the mode's signature chord instead. Chords are named the way musicians name modal chords,
+against the parallel minor (Dorian, Phrygian) or major (Lydian, Mixolydian): in A Phrygian, B♭ is
+**♭II**. Basic uses triads; Intermediate and Advanced share the mode's richer chords (sevenths,
+9ths, add9). With a mood, the chords come from the mode, and the mood shapes the melody, the
+groove and the loudness (Angry in Phrygian, for example). The MIDI file's key signature is the
+parallel major or minor key (A Dorian is written as A minor), so Logic shows the right home note.
+
+Picking a mood keeps a mode of the kind it suggests: Sad, Angry and Eerie suggest minor and keep
+Dorian or Phrygian; Happy suggests major and keeps Lydian or Mixolydian. Locrian isn't offered:
+its home chord is diminished, so a song in it never settles.
+
+Major and minor songs are exactly as before.
 
 ### Moods
 
@@ -153,6 +180,7 @@ chord. The built-in Arpeggio style is one fixed pattern.
 ```bash
 python3 -m music_composer --key C --scale major --tempo 100 --time 4/4 --level basic
 python3 -m music_composer --key D --scale minor --tempo 92 --time 6/8 --seed 7
+python3 -m music_composer --key A --scale dorian --tempo 72 --time 6/8 --level intermediate
 python3 -m music_composer --key Bb --time 3/4 --form intro,verse,chorus,verse2,chorus2,ending
 python3 -m music_composer --key A --mood eerie --bass --drums
 python3 -m music_composer --key E --mood angry --chord-style power --riff --bass --drums
@@ -162,7 +190,7 @@ python3 -m music_composer --help
 | Option | Meaning |
 |---|---|
 | `--key` | Tonic: C, F#, Bb … |
-| `--scale` | `major` or `minor`. Minor uses natural minor plus a major V chord (with the leading tone) at cadences. |
+| `--scale` | `major`, `minor`, `dorian`, `phrygian`, `lydian` or `mixolydian` (`ionian` and `aeolian` also work). Minor uses natural minor plus a major V chord (with the leading tone) at cadences; the modes never use V → I. |
 | `--tempo` | BPM (30–300) |
 | `--time` | `4/4`, `3/4` and `6/8` have hand-picked melody rhythms. Others (5/4, 12/8 …) use rhythms built from their beats. |
 | `--level` | `basic`, `intermediate` or `advanced`; see Levels above |
@@ -251,8 +279,8 @@ Pitch rules:
 
 | Module | Role |
 |---|---|
-| `theory.py` | Keys, scales and correct note spelling. Builds chords from Roman numerals (`I`, `vi`, `V7`, `bVI`, `V7/vi`, `#iv°7`, `Isus4` …). |
-| `progressions.py` | Progression library by level, mode and section, the Verse 2 substitution rules (diatonic and modal interchange), and the answer phrase built from a progression |
+| `theory.py` | Keys, scales and modes, and correct note spelling. Builds chords from Roman numerals (`I`, `vi`, `V7`, `bVI`, `V7/vi`, `#iv°7`, `Isus4` …). |
+| `progressions.py` | Progression library by level, major/minor and section, and by mode (Dorian, Phrygian, Lydian, Mixolydian), the Verse 2 substitution rules (diatonic and modal interchange), and the answer phrase built from a progression |
 | `moods.py` | Moods: each mood's progressions and Verse 2 substitutions, melody style, chord loudness, bass and drum styles, and suggested scale and tempo |
 | `groove.py` | Bass and Drums guide tracks, and the Riff |
 | `voicing.py` | Picks the close-position voicing that moves least from the previous chord, and adds the left-hand root. 9th chords leave the root to the left hand (Am9 → A + C E G B). |
@@ -279,5 +307,7 @@ python3 -m unittest discover -s tests -t .
 6. ✅ Moods, and Bass and Drums guide tracks
 7. ✅ Question-and-answer phrasing; 8- or 16-bar verses and choruses
 8. ✅ Power chords and a Riff track
-9. A chorus that contrasts with the verse: its own rhythm, range, chords and accompaniment
-10. Polish: more melody rhythms, modes (Dorian, Phrygian, Lydian) as scales, and an optional bridge
+9. ✅ Modes: Dorian, Phrygian, Lydian, Mixolydian
+10. A "Fleeting" mood (impermanence: Dorian, deceptive cadences, an unresolved ending)
+11. A chorus that contrasts with the verse: its own rhythm, range, chords and accompaniment
+12. Polish: more melody rhythms and an optional bridge
