@@ -8,7 +8,7 @@ the song's chords and sections, and the mood picks their style (moods.py):
           bounce      a note on every beat (root, fifth, octave), stepping into the next chord (happy)
           walk        long roots and fifths, walking down into the next chord (sad)
           drive       driving eighth-note roots with an octave at the end of the bar (angry)
-          pedal       held notes, the tonic sustained under the intro and verses (eerie)
+          pedal       held notes, the tonic sustained under the intro and verses (eerie, mystery)
           float       one long root per chord; in the chorus it lifts to the octave halfway (fleeting)
   drums   straight    kick, backbeat snare, eighth-note hi-hats (no mood)
           pop         straight, with a pushed kick, claps and open hats in the chorus (happy)
@@ -16,6 +16,8 @@ the song's chords and sections, and the mood picks their style (moods.py):
           drive       kick on every beat (every eighth in the chorus), loud snare, tom fills (angry)
           ritual      floor tom and kick pulses, pedal hi-hat, low toms and ride bell (eerie)
           brush       barely there: a soft ride and kick, a cross-stick in the middle of the bar (fleeting)
+          orbit       spacious: a soft ride on each beat (the bell on 1), a floor tom pulse, a low tom
+                      mid-bar in the chorus, and a tom roll rising into each section (mystery)
   riff    a 2-bar guitar riff that follows the chords in the intro, verses and ending
           (riff_part; any mood, with the mood's guitar sound)
 
@@ -40,7 +42,7 @@ KICK, STICK, SNARE, CLAP, FLOOR_TOM, CLOSED_HAT, PEDAL_HAT = 36, 37, 38, 39, 41,
 LOW_TOM, OPEN_HAT, MID_TOM, CRASH, HIGH_TOM, RIDE, RIDE_BELL = 45, 46, 47, 49, 50, 51, 53
 
 BASS_STYLES = ("root-fifth", "bounce", "walk", "drive", "pedal", "float")
-DRUM_STYLES = ("straight", "pop", "halftime", "drive", "ritual", "brush")
+DRUM_STYLES = ("straight", "pop", "halftime", "drive", "ritual", "brush", "orbit")
 
 BASS_LOW = 28  # roots sit in E1..D#2
 BASS_VELOCITY = {"intro": 64, "verse": 74, "verse2": 76, "chorus": 86, "chorus2": 88, "ending": 80}
@@ -230,6 +232,21 @@ def _drum_bar(style: str, ts: TimeSig, intensity: str, bar_no: int) -> list:
         hats(RIDE, down=54 if full else 44, off=38, every_sub=full)
         if mid is not None:
             hit(mid, 0, SNARE if full else STICK, 60 if full else 50)
+    elif style == "orbit":
+        if light:
+            if bar_no % 2 == 0:
+                hit(0, 0, RIDE_BELL, 40)
+            return hits
+        for k in range(1, G):
+            hit(k, 0, RIDE, 48 if full else 40)
+        hit(0, 0, RIDE_BELL, 50 if full else 42)
+        hit(0, 0, FLOOR_TOM, 60 if full else 50)
+        if full:
+            hit(0, 0, KICK, 58)
+            if mid is not None:
+                hit(mid, 0, LOW_TOM, 50)
+        elif mid is not None and bar_no % 2 == 1:
+            hit(mid, 0, FLOOR_TOM, 42)
     else:
         raise ValueError(f"Unknown drum style {style!r}")
     return hits
@@ -255,6 +272,10 @@ def _with_fill(style: str, ts: TimeSig, hits: list) -> list:
     if style == "drive":
         toms = [HIGH_TOM, MID_TOM, LOW_TOM, FLOOR_TOM]
         fill = [(at + i * step, toms[i * len(toms) // k], 100 + 18 * i // max(1, k - 1)) for i in range(k)]
+    elif style == "orbit":  # a slow roll from the floor tom up to the high tom
+        toms = [FLOOR_TOM, LOW_TOM, MID_TOM, HIGH_TOM]
+        fill = [(at + i * step, toms[i * len(toms) // k], 40 + 22 * i // max(1, k - 1)) for i in range(k)]
+        return kept + fill
     elif style == "ritual":
         fill = [(at + i * (gq / n), FLOOR_TOM if i % 2 == 0 else LOW_TOM, 48 + 24 * i // max(1, n - 1))
                 for i in range(n)]
@@ -269,8 +290,8 @@ def drum_part(sections: list, ts: TimeSig, style: str, rng: random.Random) -> li
         raise ValueError(f"Unknown drum style {style!r}")
     bar = ts.bar_quarters
     final = [sl for sec in sections for sl in sec.slots][-1].start
-    soft = style in ("halftime", "ritual", "brush")
-    crash_vel = {"halftime": 72, "ritual": 58, "brush": 56}.get(style, 104)
+    soft = style in ("halftime", "ritual", "brush", "orbit")
+    crash_vel = {"halftime": 72, "ritual": 58, "brush": 56, "orbit": 54}.get(style, 104)
     raw = []
     for si, sec in enumerate(sections):
         end = sec.start + sec.bars * bar

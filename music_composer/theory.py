@@ -11,7 +11,7 @@ Phrygian against natural minor (A Dorian's D major is "IV", A Phrygian's
 Bb is "bII"), Lydian and Mixolydian against major (C Lydian's D major is "II",
 C Mixolydian's Bb is "bVII"). The melody still uses the mode's own notes.
 
-Supported examples: I, vi, V7, ii7, Imaj7, vii°, ii°7, viiø7, IVsus2, V7sus4,
+Supported examples: I, vi, V7, ii7, Imaj7, Imaj7#11, vii°, ii°7, viiø7, IVsus2, V7sus4,
 Iadd9, bVI, bVII, #iv°7, and secondary chords such as V7/vi or vii°7/V.
 """
 from __future__ import annotations
@@ -132,6 +132,8 @@ _QUALITIES = {
     "6":     ((0, 4, 7, 9),      (0, 3, 7, 9),      "6",     "m6"),
     "9":     ((0, 4, 7, 10, 14), (0, 3, 7, 10, 14), "9",     "m9"),
     "maj9":  ((0, 4, 7, 11, 14), (0, 3, 7, 11, 14), "maj9",  "m(maj9)"),
+    # The Lydian chord: a major 7th with the raised 4th on top (Cmaj7#11 = C E G B F#).
+    "maj7#11": ((0, 4, 7, 11, 18), (0, 3, 7, 11, 18), "maj7#11", "m(maj7#11)"),
     "add9":  ((0, 4, 7, 14),     (0, 3, 7, 14),     "add9",  "madd9"),
     "sus2":  ((0, 2, 7),         (0, 2, 7),         "sus2",  "sus2"),
     "sus4":  ((0, 5, 7),         (0, 5, 7),         "sus4",  "sus4"),
@@ -140,7 +142,7 @@ _QUALITIES = {
 _ALIASES = {"o": "°", "o7": "°7", "dim": "°", "dim7": "°7", "m7b5": "ø7", "M7": "maj7"}
 
 # Generic (letter) step for each interval; a diminished 7th's 9 semitones is a 7th, not a 6th.
-_STEP = {0: 0, 2: 1, 3: 2, 4: 2, 5: 3, 6: 4, 7: 4, 8: 4, 9: 5, 10: 6, 11: 6, 14: 1}
+_STEP = {0: 0, 2: 1, 3: 2, 4: 2, 5: 3, 6: 4, 7: 4, 8: 4, 9: 5, 10: 6, 11: 6, 14: 1, 18: 3}
 
 _DEGREE = {"I": 1, "II": 2, "III": 3, "IV": 4, "V": 5, "VI": 6, "VII": 7}
 _RN_RE = re.compile(r"([b#]?)(VII|VI|V|IV|III|II|I|vii|vi|v|iv|iii|ii|i)(.*)")

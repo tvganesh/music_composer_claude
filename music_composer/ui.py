@@ -52,6 +52,7 @@ OPTIONS = {
     "default_form": list(DEFAULT_FORM),
     "moods": [{"id": k, "label": MOODS[k]["label"], "hint": MOODS[k]["hint"],
                "scale": MOODS[k]["scale"], "tempo": MOODS[k]["tempo"], "time": MOODS[k].get("time"),
+               "form": list(MOODS[k]["form"]) if MOODS[k].get("form") else None,
                # modes the mood has its own chords for (otherwise a mode's chords come from the mode)
                "own_modes": [m for m in MOODS[k].get("progressions", {}) if m in MODES]} for k in MOOD_IDS],
     "guide_tracks": [{"id": "bass", "label": "Bass"}, {"id": "drums", "label": "Drums"},
@@ -96,14 +97,14 @@ def build_song(params: dict):
             raise ValueError("Seed must be a whole number")
         if not 0 <= seed <= 999_999_999:
             raise ValueError("Seed must be between 0 and 999999999")
-    form = params.get("form") or list(DEFAULT_FORM)
-    if not isinstance(form, list):
-        raise ValueError("Form must be a list of sections")
     style = str(params.get("chord_style", DEFAULT_CHORD_STYLE))
     style = STYLE_ALIASES.get(style, style)
     if style not in CHORD_STYLES:
         raise ValueError(f"Unknown chord style {style!r}")
     mood = check_mood(params.get("mood"))
+    form = params.get("form") or list(MOODS[mood].get("form") or DEFAULT_FORM)
+    if not isinstance(form, list):
+        raise ValueError("Form must be a list of sections")
     phrasing = str(params.get("phrasing", DEFAULT_PHRASING))
     if phrasing not in PHRASINGS:
         raise ValueError(f"Unknown phrasing {phrasing!r}")

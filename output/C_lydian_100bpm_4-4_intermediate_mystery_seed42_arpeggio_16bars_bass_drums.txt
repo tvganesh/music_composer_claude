@@ -1,0 +1,33 @@
+Key: C lydian | Tempo: 100 BPM | Time: 4/4 | Level: intermediate | Mood: mystery | Phrasing: question & answer | Seed: 42
+Form: Intro (4 bars) -> Verse 1 (16 bars) -> Chorus (16 bars) -> Verse 2 (16 bars) -> Chorus 2 (16 bars) -> Ending (4 bars)
+
+[Intro]  bars 1-4
+| Csus2 (Isus2)  | D7 (II7)       | Em7 (iii7)     | Dadd9 (IIadd9) |
+
+[Verse 1]  bars 5-20
+| Cmaj7 (Imaj7)        | Dadd9 (IIadd9)       | Em7 (iii7)           | D7 (II7)             |
+| Cmaj7 (Imaj7)        | Dadd9 (IIadd9)       | Em7 (iii7)  D7 (II7) | Cmaj7 (Imaj7)        |
+| Cmaj7 (Imaj7)        | Dadd9 (IIadd9)       | Em7 (iii7)           | D7 (II7)             |
+| Cmaj7 (Imaj7)        | Dadd9 (IIadd9)       | Em7 (iii7)  D7 (II7) | Cmaj7 (Imaj7)        |
+
+[Chorus]  bars 21-36
+| Cmaj7 (Imaj7)                       | E7sus4 (III7sus4)  E7 (III7)        | Abmaj7 (bVImaj7)                    | Bbadd9 (bVIIadd9)                   |
+| Cmaj7 (Imaj7)                       | E7sus4 (III7sus4)  E7 (III7)        | Abmaj7 (bVImaj7)  Bbadd9 (bVIIadd9) | Cmaj7 (Imaj7)                       |
+| Cmaj7 (Imaj7)                       | E7sus4 (III7sus4)  E7 (III7)        | Abmaj7 (bVImaj7)                    | Bbadd9 (bVIIadd9)                   |
+| Cmaj7 (Imaj7)                       | E7sus4 (III7sus4)  E7 (III7)        | Abmaj7 (bVImaj7)  Bbadd9 (bVIIadd9) | Cmaj7 (Imaj7)                       |
+
+[Verse 2]  bars 37-52
+| Cmaj7 (Imaj7)        | Dadd9 (IIadd9)       | Em7 (iii7)           | D7 (II7)             |
+| Cmaj7 (Imaj7)        | Dadd9 (IIadd9)       | Em7 (iii7)  D7 (II7) | Cmaj7 (Imaj7)        |
+| Cmaj7 (Imaj7)        | Dadd9 (IIadd9)       | Am7 (vi7)            | D7 (II7)             |
+| Cmaj7 (Imaj7)        | Dadd9 (IIadd9)       | Am7 (vi7)  D7 (II7)  | Cmaj7 (Imaj7)        |
+
+[Chorus 2]  bars 53-68  (the Chorus melody, note for note, over new chords)
+| Fadd9 (IVadd9)               | Gmaj7 (Vmaj7)  Cadd9 (Iadd9) | Fm7 (iv7)                    | Ebmaj7 (bIIImaj7)            |
+| Fadd9 (IVadd9)               | Gmaj7 (Vmaj7)  Cadd9 (Iadd9) | Fm7 (iv7)  Abmaj7 (bVImaj7)  | Cmaj7 (Imaj7)                |
+| Fadd9 (IVadd9)               | Gmaj7 (Vmaj7)  Cadd9 (Iadd9) | Fm7 (iv7)                    | Ebmaj7 (bIIImaj7)            |
+| Fadd9 (IVadd9)               | Gmaj7 (Vmaj7)  Cadd9 (Iadd9) | Fm7 (iv7)  Absus2 (bVIsus2)  | Cmaj7 (Imaj7)                |
+
+[Ending]  bars 69-72
+| E7sus4 (III7sus4)   | Abmaj7 (bVImaj7)    | Cmaj7#11 (Imaj7#11) |    -                |
+

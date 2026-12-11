@@ -1,0 +1,589 @@
+{
+  "key": "C",
+  "scale": "lydian",
+  "tempo": 100,
+  "time_signature": "4/4",
+  "level": "intermediate",
+  "mood": "mystery",
+  "seed": 42,
+  "phrasing": "answer",
+  "section_bars": 16,
+  "tracks": [
+    "Melody",
+    "Chords",
+    "Bass",
+    "Drums"
+  ],
+  "sections": [
+    {
+      "kind": "intro",
+      "label": "Intro",
+      "start_bar": 1,
+      "bars": 4.0,
+      "chords": [
+        {
+          "roman": "Isus2",
+          "symbol": "Csus2",
+          "start_bar": 1.0,
+          "bars": 1.0
+        },
+        {
+          "roman": "II7",
+          "symbol": "D7",
+          "start_bar": 2.0,
+          "bars": 1.0
+        },
+        {
+          "roman": "iii7",
+          "symbol": "Em7",
+          "start_bar": 3.0,
+          "bars": 1.0
+        },
+        {
+          "roman": "IIadd9",
+          "symbol": "Dadd9",
+          "start_bar": 4.0,
+          "bars": 1.0
+        }
+      ]
+    },
+    {
+      "kind": "verse",
+      "label": "Verse 1",
+      "start_bar": 5,
+      "bars": 16.0,
+      "chords": [
+        {
+          "roman": "Imaj7",
+          "symbol": "Cmaj7",
+          "start_bar": 5.0,
+          "bars": 1.0
+        },
+        {
+          "roman": "IIadd9",
+          "symbol": "Dadd9",
+          "start_bar": 6.0,
+          "bars": 1.0
+        },
+        {
+          "roman": "iii7",
+          "symbol": "Em7",
+          "start_bar": 7.0,
+          "bars": 1.0
+        },
+        {
+          "roman": "II7",
+          "symbol": "D7",
+          "start_bar": 8.0,
+          "bars": 1.0
+        },
+        {
+          "roman": "Imaj7",
+          "symbol": "Cmaj7",
+          "start_bar": 9.0,
+          "bars": 1.0
+        },
+        {
+          "roman": "IIadd9",
+          "symbol": "Dadd9",
+          "start_bar": 10.0,
+          "bars": 1.0
+        },
+        {
+          "roman": "iii7",
+          "symbol": "Em7",
+          "start_bar": 11.0,
+          "bars": 0.5
+        },
+        {
+          "roman": "II7",
+          "symbol": "D7",
+          "start_bar": 11.5,
+          "bars": 0.5
+        },
+        {
+          "roman": "Imaj7",
+          "symbol": "Cmaj7",
+          "start_bar": 12.0,
+          "bars": 1.0
+        },
+        {
+          "roman": "Imaj7",
+          "symbol": "Cmaj7",
+          "start_bar": 13.0,
+          "bars": 1.0
+        },
+        {
+          "roman": "IIadd9",
+          "symbol": "Dadd9",
+          "start_bar": 14.0,
+          "bars": 1.0
+        },
+        {
+          "roman": "iii7",
+          "symbol": "Em7",
+          "start_bar": 15.0,
+          "bars": 1.0
+        },
+        {
+          "roman": "II7",
+          "symbol": "D7",
+          "start_bar": 16.0,
+          "bars": 1.0
+        },
+        {
+          "roman": "Imaj7",
+          "symbol": "Cmaj7",
+          "start_bar": 17.0,
+          "bars": 1.0
+        },
+        {
+          "roman": "IIadd9",
+          "symbol": "Dadd9",
+          "start_bar": 18.0,
+          "bars": 1.0
+        },
+        {
+          "roman": "iii7",
+          "symbol": "Em7",
+          "start_bar": 19.0,
+          "bars": 0.5
+        },
+        {
+          "roman": "II7",
+          "symbol": "D7",
+          "start_bar": 19.5,
+          "bars": 0.5
+        },
+        {
+          "roman": "Imaj7",
+          "symbol": "Cmaj7",
+          "start_bar": 20.0,
+          "bars": 1.0
+        }
+      ]
+    },
+    {
+      "kind": "chorus",
+      "label": "Chorus",
+      "start_bar": 21,
+      "bars": 16.0,
+      "chords": [
+        {
+          "roman": "Imaj7",
+          "symbol": "Cmaj7",
+          "start_bar": 21.0,
+          "bars": 1.0
+        },
+        {
+          "roman": "III7sus4",
+          "symbol": "E7sus4",
+          "start_bar": 22.0,
+          "bars": 0.5
+        },
+        {
+          "roman": "III7",
+          "symbol": "E7",
+          "start_bar": 22.5,
+          "bars": 0.5
+        },
+        {
+          "roman": "bVImaj7",
+          "symbol": "Abmaj7",
+          "start_bar": 23.0,
+          "bars": 1.0
+        },
+        {
+          "roman": "bVIIadd9",
+          "symbol": "Bbadd9",
+          "start_bar": 24.0,
+          "bars": 1.0
+        },
+        {
+          "roman": "Imaj7",
+          "symbol": "Cmaj7",
+          "start_bar": 25.0,
+          "bars": 1.0
+        },
+        {
+          "roman": "III7sus4",
+          "symbol": "E7sus4",
+          "start_bar": 26.0,
+          "bars": 0.5
+        },
+        {
+          "roman": "III7",
+          "symbol": "E7",
+          "start_bar": 26.5,
+          "bars": 0.5
+        },
+        {
+          "roman": "bVImaj7",
+          "symbol": "Abmaj7",
+          "start_bar": 27.0,
+          "bars": 0.5
+        },
+        {
+          "roman": "bVIIadd9",
+          "symbol": "Bbadd9",
+          "start_bar": 27.5,
+          "bars": 0.5
+        },
+        {
+          "roman": "Imaj7",
+          "symbol": "Cmaj7",
+          "start_bar": 28.0,
+          "bars": 1.0
+        },
+        {
+          "roman": "Imaj7",
+          "symbol": "Cmaj7",
+          "start_bar": 29.0,
+          "bars": 1.0
+        },
+        {
+          "roman": "III7sus4",
+          "symbol": "E7sus4",
+          "start_bar": 30.0,
+          "bars": 0.5
+        },
+        {
+          "roman": "III7",
+          "symbol": "E7",
+          "start_bar": 30.5,
+          "bars": 0.5
+        },
+        {
+          "roman": "bVImaj7",
+          "symbol": "Abmaj7",
+          "start_bar": 31.0,
+          "bars": 1.0
+        },
+        {
+          "roman": "bVIIadd9",
+          "symbol": "Bbadd9",
+          "start_bar": 32.0,
+          "bars": 1.0
+        },
+        {
+          "roman": "Imaj7",
+          "symbol": "Cmaj7",
+          "start_bar": 33.0,
+          "bars": 1.0
+        },
+        {
+          "roman": "III7sus4",
+          "symbol": "E7sus4",
+          "start_bar": 34.0,
+          "bars": 0.5
+        },
+        {
+          "roman": "III7",
+          "symbol": "E7",
+          "start_bar": 34.5,
+          "bars": 0.5
+        },
+        {
+          "roman": "bVImaj7",
+          "symbol": "Abmaj7",
+          "start_bar": 35.0,
+          "bars": 0.5
+        },
+        {
+          "roman": "bVIIadd9",
+          "symbol": "Bbadd9",
+          "start_bar": 35.5,
+          "bars": 0.5
+        },
+        {
+          "roman": "Imaj7",
+          "symbol": "Cmaj7",
+          "start_bar": 36.0,
+          "bars": 1.0
+        }
+      ]
+    },
+    {
+      "kind": "verse2",
+      "label": "Verse 2",
+      "start_bar": 37,
+      "bars": 16.0,
+      "chords": [
+        {
+          "roman": "Imaj7",
+          "symbol": "Cmaj7",
+          "start_bar": 37.0,
+          "bars": 1.0
+        },
+        {
+          "roman": "IIadd9",
+          "symbol": "Dadd9",
+          "start_bar": 38.0,
+          "bars": 1.0
+        },
+        {
+          "roman": "iii7",
+          "symbol": "Em7",
+          "start_bar": 39.0,
+          "bars": 1.0
+        },
+        {
+          "roman": "II7",
+          "symbol": "D7",
+          "start_bar": 40.0,
+          "bars": 1.0
+        },
+        {
+          "roman": "Imaj7",
+          "symbol": "Cmaj7",
+          "start_bar": 41.0,
+          "bars": 1.0
+        },
+        {
+          "roman": "IIadd9",
+          "symbol": "Dadd9",
+          "start_bar": 42.0,
+          "bars": 1.0
+        },
+        {
+          "roman": "iii7",
+          "symbol": "Em7",
+          "start_bar": 43.0,
+          "bars": 0.5
+        },
+        {
+          "roman": "II7",
+          "symbol": "D7",
+          "start_bar": 43.5,
+          "bars": 0.5
+        },
+        {
+          "roman": "Imaj7",
+          "symbol": "Cmaj7",
+          "start_bar": 44.0,
+          "bars": 1.0
+        },
+        {
+          "roman": "Imaj7",
+          "symbol": "Cmaj7",
+          "start_bar": 45.0,
+          "bars": 1.0
+        },
+        {
+          "roman": "IIadd9",
+          "symbol": "Dadd9",
+          "start_bar": 46.0,
+          "bars": 1.0
+        },
+        {
+          "roman": "vi7",
+          "symbol": "Am7",
+          "start_bar": 47.0,
+          "bars": 1.0
+        },
+        {
+          "roman": "II7",
+          "symbol": "D7",
+          "start_bar": 48.0,
+          "bars": 1.0
+        },
+        {
+          "roman": "Imaj7",
+          "symbol": "Cmaj7",
+          "start_bar": 49.0,
+          "bars": 1.0
+        },
+        {
+          "roman": "IIadd9",
+          "symbol": "Dadd9",
+          "start_bar": 50.0,
+          "bars": 1.0
+        },
+        {
+          "roman": "vi7",
+          "symbol": "Am7",
+          "start_bar": 51.0,
+          "bars": 0.5
+        },
+        {
+          "roman": "II7",
+          "symbol": "D7",
+          "start_bar": 51.5,
+          "bars": 0.5
+        },
+        {
+          "roman": "Imaj7",
+          "symbol": "Cmaj7",
+          "start_bar": 52.0,
+          "bars": 1.0
+        }
+      ]
+    },
+    {
+      "kind": "chorus2",
+      "label": "Chorus 2",
+      "start_bar": 53,
+      "bars": 16.0,
+      "chords": [
+        {
+          "roman": "IVadd9",
+          "symbol": "Fadd9",
+          "start_bar": 53.0,
+          "bars": 1.0
+        },
+        {
+          "roman": "Vmaj7",
+          "symbol": "Gmaj7",
+          "start_bar": 54.0,
+          "bars": 0.5
+        },
+        {
+          "roman": "Iadd9",
+          "symbol": "Cadd9",
+          "start_bar": 54.5,
+          "bars": 0.5
+        },
+        {
+          "roman": "iv7",
+          "symbol": "Fm7",
+          "start_bar": 55.0,
+          "bars": 1.0
+        },
+        {
+          "roman": "bIIImaj7",
+          "symbol": "Ebmaj7",
+          "start_bar": 56.0,
+          "bars": 1.0
+        },
+        {
+          "roman": "IVadd9",
+          "symbol": "Fadd9",
+          "start_bar": 57.0,
+          "bars": 1.0
+        },
+        {
+          "roman": "Vmaj7",
+          "symbol": "Gmaj7",
+          "start_bar": 58.0,
+          "bars": 0.5
+        },
+        {
+          "roman": "Iadd9",
+          "symbol": "Cadd9",
+          "start_bar": 58.5,
+          "bars": 0.5
+        },
+        {
+          "roman": "iv7",
+          "symbol": "Fm7",
+          "start_bar": 59.0,
+          "bars": 0.5
+        },
+        {
+          "roman": "bVImaj7",
+          "symbol": "Abmaj7",
+          "start_bar": 59.5,
+          "bars": 0.5
+        },
+        {
+          "roman": "Imaj7",
+          "symbol": "Cmaj7",
+          "start_bar": 60.0,
+          "bars": 1.0
+        },
+        {
+          "roman": "IVadd9",
+          "symbol": "Fadd9",
+          "start_bar": 61.0,
+          "bars": 1.0
+        },
+        {
+          "roman": "Vmaj7",
+          "symbol": "Gmaj7",
+          "start_bar": 62.0,
+          "bars": 0.5
+        },
+        {
+          "roman": "Iadd9",
+          "symbol": "Cadd9",
+          "start_bar": 62.5,
+          "bars": 0.5
+        },
+        {
+          "roman": "iv7",
+          "symbol": "Fm7",
+          "start_bar": 63.0,
+          "bars": 1.0
+        },
+        {
+          "roman": "bIIImaj7",
+          "symbol": "Ebmaj7",
+          "start_bar": 64.0,
+          "bars": 1.0
+        },
+        {
+          "roman": "IVadd9",
+          "symbol": "Fadd9",
+          "start_bar": 65.0,
+          "bars": 1.0
+        },
+        {
+          "roman": "Vmaj7",
+          "symbol": "Gmaj7",
+          "start_bar": 66.0,
+          "bars": 0.5
+        },
+        {
+          "roman": "Iadd9",
+          "symbol": "Cadd9",
+          "start_bar": 66.5,
+          "bars": 0.5
+        },
+        {
+          "roman": "iv7",
+          "symbol": "Fm7",
+          "start_bar": 67.0,
+          "bars": 0.5
+        },
+        {
+          "roman": "bVIsus2",
+          "symbol": "Absus2",
+          "start_bar": 67.5,
+          "bars": 0.5
+        },
+        {
+          "roman": "Imaj7",
+          "symbol": "Cmaj7",
+          "start_bar": 68.0,
+          "bars": 1.0
+        }
+      ]
+    },
+    {
+      "kind": "ending",
+      "label": "Ending",
+      "start_bar": 69,
+      "bars": 4.0,
+      "chords": [
+        {
+          "roman": "III7sus4",
+          "symbol": "E7sus4",
+          "start_bar": 69.0,
+          "bars": 1.0
+        },
+        {
+          "roman": "bVImaj7",
+          "symbol": "Abmaj7",
+          "start_bar": 70.0,
+          "bars": 1.0
+        },
+        {
+          "roman": "Imaj7#11",
+          "symbol": "Cmaj7#11",
+          "start_bar": 71.0,
+          "bars": 2.0
+        }
+      ]
+    }
+  ]
+}

@@ -12,7 +12,10 @@ A mood (moods.py) swaps in its own progressions, melody style and groove;
 mood "none" is the original behaviour. In a mode (Dorian, Phrygian, Lydian,
 Mixolydian) the chords come from the mode's library (progressions.py), and a mood
 shapes only the melody, groove and loudness, unless the mood has its own chords
-for that mode (Fleeting in Dorian).
+for that mode (Fleeting in Dorian, Mystery in Lydian).
+
+Reharmonization (the Mystery mood): Chorus 2 repeats the chorus melody note for
+note, and new chords are found that fit it (see reharmonize).
 
 Phrasing: "answer" (default) builds verses and choruses from 4-bar question and
 answer phrases: the question keeps its progression and ends open, the answer
@@ -28,10 +31,11 @@ import re
 from dataclasses import dataclass, field
 
 from .groove import bass_part, drum_part, riff_part
-from .melody import generate_melody
+from .melody import chord_scale, generate_melody
 from .moods import MOODS, NONE, check_mood, mood_progressions, mood_substitutions
 from .progressions import (MODAL_LEVELS, MODAL_SUBSTITUTIONS, MODE_PROGRESSIONS, MODE_SUBSTITUTIONS, PROGRESSIONS,
-                           SUBSTITUTIONS, answer_phrase, fill_bars, home_chords, parse_progression, substitute)
+                           SUBSTITUTIONS, _degree, answer_phrase, fill_bars, home_chords, is_tonic,
+                           parse_progression, substitute)
 from .rhythm import TimeSig, arpeggio_pattern
 from .theory import Chord, Key, parse_roman
 from .voicing import left_hand_root, voice_chord, voice_root_position
@@ -211,6 +215,9 @@ def compose(key: Key, tempo: int, timesig: TimeSig, level: str = "basic", seed: 
     melody_rng, chords_rng = random.Random(rng.randrange(2**32)), random.Random(rng.randrange(2**32))
     m = MOODS[mood]
     melody = [Note(*n) for n in generate_melody(sections, key, timesig, melody_rng, m["melody"], phrasing)]
+    if m.get("reharmonize"):  # its own random stream, drawn after everything else
+        pool = m["reharm_pool"][key.family]["basic" if level == "basic" else "rich"]
+        melody = reharmonize(sections, melody, key, timesig, pool, random.Random(f"reharm-{seed}"))
     chords = _chords_part(sections, timesig, chord_style, chords_rng, m["chord_velocity"])
     tracks = [Track("Melody", 0, 0, melody), Track("Chords", 1, 0, chords)]
     if bass:
@@ -223,6 +230,82 @@ def compose(key: Key, tempo: int, timesig: TimeSig, level: str = "basic", seed: 
         notes = riff_part(sections, key, timesig, random.Random(f"riff-{seed}"), m["chord_velocity"])
         tracks.append(Track("Riff", 3, m["riff_program"], [Note(*n) for n in notes]))
     return Song(key, tempo, timesig, level, seed, sections, tracks, chord_style, mood, phrasing, section_bars)
+
+
+def _is_strong(note: Note, ts: TimeSig) -> bool:
+    """A note the harmony must contain: on a strong beat, or long."""
+    pos = note.start % ts.bar_quarters
+    return any(abs(pos - sp) < EPS for sp in ts.strong_positions) or note.dur >= 0.9 * ts.group_quarters
+
+
+def fits(chord: Chord, notes: list, held: list, key: Key, ts: TimeSig) -> bool:
+    """Whether a chord can sit under these melody notes: every strong or long note is a
+    chord tone, and every note (including one held over from before) is in the scale
+    that goes with the chord, so nothing clashes."""
+    tones, scale = set(chord.pitch_classes), chord_scale(key, chord)
+    return (all(n.pitch % 12 in tones for n in notes if _is_strong(n, ts))
+            and all(n.pitch % 12 in scale for n in notes + held))
+
+
+def reharmonize(sections: list, melody: list, key: Key, ts: TimeSig, pool: list, rng: random.Random) -> list:
+    """Chorus 2 as the same moment in another world: it repeats the chorus melody note for
+    note (a little louder), and each of its chords is replaced by one from the pool that
+    fits those notes (see fits), with a different root from the chord it replaces and
+    the chord before it, preferring chords from outside
+    the key. The tonic that ends each 4-bar phrase stays, so every answer still comes
+    home. A chord with no fitting replacement keeps its own. Returns the new melody."""
+    chorus = next((sec for sec in sections if sec.kind == "chorus"), None)
+    if chorus is None:
+        return melody
+    bar = ts.bar_quarters
+    pcs_in_key = {(key.tonic_pc + i) % 12 for i in key.scale}
+    candidates = [parse_roman(t, key) for t in pool]
+
+    def within(sec, n):
+        return sec.start - EPS <= n.start < sec.start + sec.bars * bar - EPS
+
+    source = [n for n in melody if within(chorus, n)]
+    phrase = 4 * bar
+    for sec in sections:
+        if sec.kind != "chorus2" or abs(sec.bars - chorus.bars) > EPS:
+            continue
+        shift = sec.start - chorus.start
+        copied = [Note(n.start + shift, n.dur, n.pitch, min(127, n.velocity + 3)) for n in source]
+        melody = sorted([n for n in melody if not within(sec, n)] + copied, key=lambda n: n.start)
+
+        def group(i, sl):
+            # Each answer starts like its question, so a chord in a phrase's first two bars is
+            # chosen once for every phrase that has it there; any other chord on its own.
+            at = round((sl.start - sec.start) % phrase, 6)
+            return (at, sl.chord.roman, round(sl.length, 6)) if at < 2 * bar - EPS else i
+
+        groups = {}
+        for i, sl in enumerate(sec.slots):
+            groups.setdefault(group(i, sl), []).append(sl)
+        decided, previous = {}, None
+        for i, sl in enumerate(sec.slots):
+            end = sl.start + sl.length - sec.start
+            if is_tonic(sl.chord.roman) and abs(end / phrase - round(end / phrase)) < EPS:
+                previous = sl.chord
+                continue  # the phrase comes home as before
+            g = group(i, sl)
+            if g not in decided:
+                members = groups[g]
+                notes = [n for m in members for n in copied if m.start - EPS <= n.start < m.start + m.length - EPS]
+                held = [n for m in members for n in copied
+                        if n.start < m.start - EPS and n.start + n.dur > m.start + EPS]
+                options = [c for c in candidates
+                           if _degree(c.roman) != _degree(sl.chord.roman)
+                           and (previous is None or _degree(c.roman) != _degree(previous.roman))
+                           and fits(c, notes, held, key, ts)]
+                weights = [3 if set(c.pitch_classes) - pcs_in_key else 1 for c in options]
+                decided[g] = rng.choices(options, weights)[0] if options else sl.chord
+            sl.chord = decided[g]
+            previous = sl.chord
+    last = sections[-1]
+    if melody and last.kind == "chorus2":  # the final note rings to the end of the song
+        melody[-1].dur = last.start + last.bars * bar - melody[-1].start
+    return melody
 
 
 def _chords_part(sections: list, ts: TimeSig, style: str, rng: random.Random, velocity_shift: int = 0) -> list:

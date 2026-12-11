@@ -37,9 +37,9 @@ def build_parser() -> argparse.ArgumentParser:
                    help="basic: triads; intermediate: sevenths, ii-V-I, sus, borrowed iv/bVII; "
                         "advanced: modal interchange, secondary dominants, diminished, Neapolitan, Picardy")
     p.add_argument("--seed", type=int, help="repeatable result; omit for a random song")
-    p.add_argument("--form", default=",".join(DEFAULT_FORM),
+    p.add_argument("--form",
                    help=f"comma-separated sections from: {', '.join(SECTION_KINDS)} "
-                        f"(default {','.join(DEFAULT_FORM)})")
+                        f"(default: the mood's suggested form, otherwise {','.join(DEFAULT_FORM)})")
     p.add_argument("--chord-style", choices=CHORD_STYLES + tuple(STYLE_ALIASES), default=DEFAULT_CHORD_STYLE,
                    help="chords: held root-position chords only, best for Logic's Arpeggiator (default); "
                         "block: held chords with a low root in the left hand; "
@@ -75,6 +75,8 @@ def main(argv=None) -> int:
         args.tempo = mood["tempo"] or 100
     if args.time is None:
         args.time = mood.get("time") or "4/4"
+    if args.form is None:
+        args.form = ",".join(mood.get("form") or DEFAULT_FORM)
     if args.level not in LEVELS:
         parser.error(f"level '{args.level}' isn't built yet; available now: {', '.join(LEVELS)}")
     if not 30 <= args.tempo <= 300:

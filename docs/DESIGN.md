@@ -1,7 +1,7 @@
 # Melodic Chordal Sequencer: Design Notes
 
 This document explains how the app writes a song: the chords, the melody, the three levels,
-the moods (including Fleeting), the modes, and the extra tracks. It covers both **what** the app does and **why**,
+the moods (including Fleeting and Mystery), the modes, and the extra tracks. It covers both **what** the app does and **why**,
 in musical terms. Every chord chart shown here is real output from the app.
 
 You don't need to read the code to follow it. The last section says where each idea lives in
@@ -99,6 +99,15 @@ on the same home note. In C major, borrowing from C minor gives Fm, A♭ and B�
 to add colour.
 
 **Secondary dominant.** A "V of" another chord. **V7/vi** in C is E7, the chord that leads to Am.
+
+**Chromatic mediant.** A chord whose root is a 3rd away and from outside the key, such as C → E
+or C → A♭. The two chords share a note, so the jump sounds magical rather than wrong.
+
+**Pedal.** A bass note held while the chords above it change.
+
+**Reharmonization.** Keeping a melody and putting different chords under it. A note sounds
+different depending on the chord: G is the solid 5th of C, the warm 3rd of E♭, the dreamy 7th
+of A♭maj7.
 
 ---
 
@@ -388,16 +397,16 @@ With a mood, the **level** only chooses between two tiers of the mood's library:
 
 Each mood adjusts the same melody engine with a few dials:
 
-| Dial | What it means | Happy | Sad | Angry | Eerie | Fleeting |
-|---|---|---|---|---|---|---|
-| Busyness | how many notes per bar | medium to busy | sparse | busy | very sparse | medium, sparse answers |
-| Shape | the line's direction | rising | falling | arch, riff-like | falling | chorus climbs, then falls |
-| Step sizes | repeated notes / steps / leaps | some leaps | mostly steps | many repeats and leaps | mostly steps | mostly steps, a few reaching leaps |
-| Register | higher or lower than normal | a bit higher | lower | normal | high and thin | a bit higher |
-| Loudness | | a bit louder | softer | much louder | very soft | a little softer |
-| Note length | | detached (bouncy) | fully legato | short and punchy | fully legato | legato |
-| Hook repeats | how often the hook repeats its first bar | often | sometimes | almost always | often | sometimes |
-| Last note | | home | home | home | home | **not home** |
+| Dial | What it means | Happy | Sad | Angry | Eerie | Fleeting | Mystery |
+|---|---|---|---|---|---|---|---|
+| Busyness | how many notes per bar | medium to busy | sparse | busy | very sparse | medium, sparse answers | sparse to medium |
+| Shape | the line's direction | rising | falling | arch, riff-like | falling | chorus climbs, then falls | rising |
+| Step sizes | repeated notes / steps / leaps | some leaps | mostly steps | many repeats and leaps | mostly steps | mostly steps, a few reaching leaps | **wide leaps** (4ths, 5ths) |
+| Register | higher or lower than normal | a bit higher | lower | normal | high and thin | a bit higher | higher |
+| Loudness | | a bit louder | softer | much louder | very soft | a little softer | softer |
+| Note length | | detached (bouncy) | fully legato | short and punchy | fully legato | legato | legato |
+| Hook repeats | how often the hook repeats its first bar | often | sometimes | almost always | often | sometimes | sometimes |
+| Last note | | home | home | home | home | **not home** | home |
 
 ### Happy
 
@@ -551,9 +560,85 @@ In **Phrygian, Lydian and Mixolydian**, Fleeting has no chords of its own. The c
 from the mode, as for other moods, and end on the home chord. Its melody still ends on an
 open note, though, so the ending still hangs a little.
 
+### Mystery
+
+The idea: wonder at a vast, open question. Life trying out its possibilities and weighing
+itself in the long run, perhaps across parallel realities. The mood is **not** dark or
+frightening (that's Eerie). It's awe: bright, spacious and unresolved in a hopeful way.
+
+- **Suggested:** Lydian, 80 BPM, 4/4, and a song form **with Chorus 2** (the only mood that
+  sets the form, because Chorus 2 is where its main idea lives).
+- **Why Lydian:** it's major with a **raised 4th** (F♯ in C). That one note makes the music
+  float, as if it had left the ground. Film composers use it for space and discovery.
+- **The Lydian II:** C → **D**. The D major chord holds the F♯, and it's the chord every phrase
+  comes home from (section 10). Under the intro and verses the bass holds C (a **pedal**), so
+  you hear D over C: the lift-off sound. The held C is the one thing that never changes: the
+  "algorithm" underneath, while the chords move around it.
+- **maj7♯11:** C E G B F♯, a major 7th chord with the Lydian note on top. It shimmers without
+  pulling anywhere. The app learned this chord for Mystery.
+- **Chromatic mediants, the bright kind.** Major chords a major third apart: **C → E → A♭ → C**.
+  Each shares one note with the one before (C and E share E; E and A♭ share G♯/A♭), so each step
+  feels like walking into another world that still touches this one. Three steps of a major third
+  divide the octave equally and arrive back where they started: three realities, one home.
+  Eerie uses the *minor* kind (Am → Fm), which sounds uncanny; the major kind sounds luminous.
+- **Reharmonization (the signature).** Chorus 2 brings back the chorus melody **note for note**
+  (a little louder), and the app finds **new chords that hold those exact notes**. You hear the
+  same moment again, placed somewhere else. How the new chords are chosen:
+  - every note on a strong beat, and every long note, must be **a note of the new chord**;
+  - every other note must belong to **the scale that goes with the new chord**, so nothing clashes;
+  - the new chord has **a different root** from the old one and from the chord before it;
+  - chords from **outside the key** (like A♭ or E in C) are three times as likely as chords inside it;
+  - the **home chord that ends each 4-bar phrase stays**, so every answer still comes home;
+  - a phrase's first two bars are chosen once, so the answer still starts like the question;
+  - if no chord fits without a clash, **the old chord stays**. Chorus 1 is already full of
+    chromatic chords, and their melody notes (E♭, A♭) don't fit many others. So at Basic about
+    half the chords change; at Intermediate and Advanced, which have more chords to choose from,
+    most of them do.
+
+  The chord sheet marks it: *"Chorus 2 (the Chorus melody, note for note, over new chords)"*.
+- **Melody:** rising, with more **wide leaps** (4ths and 5ths, like looking up), long notes,
+  quiet and legato. It still ends on the home note: the song does come home.
+- **Groove:**
+  - bass: the tonic pedal (as in Eerie): one held C under the intro and verses, the chord
+    roots in the chorus;
+  - drums: "orbit": a soft ride on each beat (the bell on beat 1), a floor-tom pulse, a low
+    tom in the middle of each chorus bar, and a tom roll rising from low to high into each
+    section.
+- **Riff:** a clean electric guitar.
+- **Best with:** the **Arpeggio** chord style.
+
+**Verse 2** changes one chord as usual, never the chord an answer comes home from (II in
+Lydian, V in major and minor), for the same reason as Fleeting.
+
+C Lydian, Intermediate, Mystery. The notes in brackets are the melody's strong notes in each
+bar; they're the same in both choruses:
+
+```
+Verse     Cmaj7♯11  Bm7  Dadd9  Am7 | Cmaj7♯11  Bm7  Dadd9 D7  Cmaj7♯11
+Chorus    Em7     A♭maj7    E♭maj7  Dsus2 | …     ← melody  B D B | G A♭ G | E♭ | E D
+Chorus 2  Bm7     A♭maj7    Fm7     E7    | …     ← the same notes, another world
+Ending    E7sus4  A♭maj7  Cmaj7♯11 (2 bars)
+```
+
+B and D are in Em7 and also in Bm7. E♭ is in E♭maj7 and also in Fm7. E and D are in Dsus2 and
+also in E7. A♭maj7 stays, because nothing else holds both G and A♭.
+
+C Lydian, Basic, Mystery:
+
+```
+Chorus    A♭   B♭   C    E  | A♭   B♭   C   D   C
+Chorus 2  A♭   Dm   Am   E  | A♭   Dm   Am  F   C      ← D F under B♭ becomes Dm; E C under C becomes Am
+```
+
+In major keys Mystery borrows the Lydian II (D in C major). In minor keys it leans on bright
+chords instead: the Dorian IV (D in A minor), the major VI and III, and a major home chord at
+the end. In Dorian, Phrygian and Mixolydian it uses the mode's own chords, but Chorus 2 is
+still reharmonized.
+
 ### Picking a mood in the app
 
-Choosing a mood also sets its **suggested scale and tempo** (and, for Fleeting, 6/8). You can
+Choosing a mood also sets its **suggested scale and tempo** (and, for Fleeting, 6/8; for
+Mystery, 4/4 and a song form with Chorus 2). You can
 change them afterwards. If you've already picked a mode that suits the mood, it is kept
 (section 10).
 
@@ -673,19 +758,21 @@ In a mode, **the chords come from the mode**, and the mood shapes everything els
 melody, the groove and the loudness. For example, A Dorian + Sad gives Dorian chords with
 Sad's falling, soft melody and half-time drums.
 
-Two exceptions:
+Three exceptions:
 
 - **Angry still drops major 7ths** in a mode (E Phrygian: Fmaj7 becomes F), for the same reason
   as before.
 - **Fleeting has its own Dorian chords** (section 9), because hovering chords and deceptive moves
   are the heart of that mood.
+- **Mystery has its own Lydian chords** (section 9). They deliberately step outside the mode
+  (E and A♭ in C Lydian), because the jumps to other worlds are the heart of that mood.
 
 
 When you pick a mood, the app keeps a mode that suits it:
 
 - **Sad, Angry, Eerie** (minor moods) keep Dorian or Phrygian.
 - **Happy** (a major mood) keeps Lydian or Mixolydian.
-- **Fleeting** always picks Dorian.
+- **Fleeting** always picks Dorian, and **Mystery** always picks Lydian.
 - Otherwise the mood switches to its suggested scale.
 
 ### Key signature in Logic
@@ -717,6 +804,7 @@ Both follow the song's chords and sections:
 | Angry | driving eighth-note roots | kick every beat, loud snare, tom fills |
 | Eerie | tonic pedal (one held note) | ritual: floor tom, kick, pedal hat, ride bell |
 | Fleeting | one long note per chord, the octave halfway in the chorus | brushes: soft ride and kick, cross-stick |
+| Mystery | tonic pedal under the intro and verses | orbit: soft ride, floor-tom pulse, rising tom rolls |
 
 Bass is on MIDI channel 3. Drums are on channel 10, using the General MIDI drum map, which
 Logic's Drum Kit Designer reads.
@@ -733,7 +821,7 @@ drops it, so the chorus stands out.
   it moves with the harmony, the way a guitarist's hand moves up the neck.
 - **Low register:** from E2, on the guitar's low strings.
 - **Guitar sound by mood:** distortion guitar (Angry), overdriven (None, Eerie), clean (Happy,
-  Sad), nylon-string acoustic (Fleeting). In Logic, put the electric ones through Amp Designer.
+  Sad, Mystery), nylon-string acoustic (Fleeting). In Logic, put the electric ones through Amp Designer.
 
 It is on MIDI channel 4.
 
@@ -758,6 +846,7 @@ dice**:
 | Melody | only the melody |
 | Chords | only the chord style patterns (arpeggio, power chord rhythms) |
 | Bass / Drums / Riff | one set each |
+| Reharm | only Mystery's Chorus 2 chords, rolled after the melody is written |
 
 Because of this:
 
@@ -767,7 +856,8 @@ Because of this:
 - adding the modes changed nothing for major and minor songs.
 
 Each time something was added, a check compared every existing song (all moods, levels,
-chord styles and phrasings; for Fleeting, 4,320 songs across all six scales) against the
+chord styles and phrasings; for Fleeting, 4,320 songs across all six scales; for Mystery, 5,184
+songs of the six older moods across all six scales and both section lengths) against the
 previous version, byte for byte. They matched every time. Your recorded songs are safe.
 
 ---
@@ -813,6 +903,7 @@ remember every setting.
 | 6 | **Power chords and Riff** | Power chord style; the 2-bar Riff track; Angry lost its major 7ths; the new Sad intro (away from "Chim Chim Cher-ee") |
 | 7 | **Modes** | Dorian, Phrygian, Lydian, Mixolydian, each with its own chord library and home-coming chord; Angry keeps plain chords in modes too |
 | 8 | **Fleeting mood** | Hovering chords, deceptive moves inside the questions, an ending that doesn't settle; its own Dorian chords; 6/8 suggested; float bass and brush drums; 96 automated tests pass |
+| 9 | **Mystery mood** | Lydian lift, maj7♯11, bright chromatic mediants; Chorus 2 reharmonized under the same melody; the form with Chorus 2 suggested; pedal bass and orbit drums; 111 automated tests pass |
 
 ---
 
@@ -835,7 +926,7 @@ remember every setting.
 | `music_composer/melody.py` | Motifs, phrase plans, pitch rules, and the scale for each chord |
 | `music_composer/rhythm.py` | Time signatures and the rhythm cells |
 | `music_composer/voicing.py` | Smooth chord voicings (With bass) |
-| `music_composer/arranger.py` | Puts it all together: sections, timing, chord styles, power chords |
+| `music_composer/arranger.py` | Puts it all together: sections, timing, chord styles, power chords, Mystery's reharmonized Chorus 2 |
 | `music_composer/groove.py` | Bass, Drums and Riff |
 | `music_composer/midi_export.py` | Writes the MIDI file |
 | `music_composer/sheet.py` | The chord sheet and JSON |

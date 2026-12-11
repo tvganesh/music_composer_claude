@@ -61,7 +61,8 @@ class FleetingLibraryTests(unittest.TestCase):
         self.assertEqual((FLEETING["scale"], FLEETING["tempo"], FLEETING["time"]), ("dorian", 72, "6/8"))
         mood = next(m for m in OPTIONS["moods"] if m["id"] == "fleeting")
         self.assertEqual((mood["scale"], mood["time"], mood["own_modes"]), ("dorian", "6/8", ["dorian"]))
-        self.assertTrue(all(m["own_modes"] == [] for m in OPTIONS["moods"] if m["id"] != "fleeting"))
+        own = {"fleeting": ["dorian"], "mystery": ["lydian"]}
+        self.assertTrue(all(m["own_modes"] == own.get(m["id"], []) for m in OPTIONS["moods"]))
 
 
 class FleetingSongTests(unittest.TestCase):

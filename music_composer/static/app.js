@@ -53,11 +53,12 @@ function linkParams() {
   for (const name of ["bass", "drums", "riff"]) {
     if (q.has(name)) out[name] = ["", "1", "true", "yes", "on"].includes(q.get(name).toLowerCase());
   }
-  // A mood in the link brings its suggested scale, tempo and time unless the link sets them too.
+  // A mood in the link brings its suggested scale, tempo, time and form unless the link sets them too.
   const mood = out.mood && (OPTS.moods || []).find((m) => m.id === out.mood);
   if (mood && mood.scale && !q.has("scale")) out.scale = mood.scale;
   if (mood && mood.tempo && !q.has("tempo")) out.tempo = mood.tempo;
   if (mood && mood.time && !q.has("time")) out.time = mood.time;
+  if (mood && mood.form && !q.has("form")) out.form = mood.form.slice();
   for (const name of ["tempo", "seed"]) {
     if (q.has(name)) out[name] = parseInt(q.get(name), 10);
   }
@@ -199,6 +200,7 @@ function buildControls() {
     }
     if (m && m.tempo) setTempo(m.tempo);
     if (m && m.time) { params.time = m.time; setPressed($("time"), m.time); }
+    if (m && m.form) { params.form = m.form.slice(); buildFormChips(); } // Mystery needs Chorus 2
     showMoodHint();
     showScaleHint();
     compose();

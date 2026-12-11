@@ -6,14 +6,16 @@ A mood sets
   * the melody's shape, density, leaps, register, articulation and loudness,
   * how loud the chords are,
   * the patterns of the optional Bass and Drums guide tracks (see groove.py),
-  * a suggested scale and tempo, and optionally a time signature (the UI and CLI
-    apply them; you can override).
+  * a suggested scale and tempo, and optionally a time signature and song form (the
+    UI and CLI apply them; you can override),
+  * optionally "reharmonize": Chorus 2 repeats the chorus melody over new chords
+    drawn from the mood's "reharm_pool" (Mystery; see arranger.py).
 
 Mood "none" is the original behaviour: the level's progressions and the default
 melody style, so every existing seed gives exactly the same song.
 
 Progressions follow the rules in progressions.py ("I:2" lasts two bars). They are
-keyed by "major" and "minor", and a mood may add a mode ("dorian"): in a mode it
+keyed by "major" and "minor", and a mood may add a mode ("dorian", "lydian"): in a mode it
 has no chords for, a mood uses the mode's own library (MODE_PROGRESSIONS).
 Level "basic" uses the mood's "basic" tier (triads); "intermediate" and
 "advanced" use its "rich" tier (sevenths and colour chords).
@@ -365,6 +367,105 @@ MOODS["fleeting"] = {
     "bass": "float",
     "riff_program": 24,  # GM 25: Acoustic Guitar (nylon)
     "drums": "brush",
+}
+
+# Mystery: awe at a vast open question (life trying every possibility, each one weighed in its own
+# reality). Lydian's raised 4th floats; the Lydian II (C -> D) lifts off over a tonic pedal; major
+# chromatic mediants (C -> E -> Ab, a major third apart) step into other worlds that share a note
+# with this one. Its signature is the reharmonized Chorus 2 ("reharmonize"): the chorus melody comes
+# back note for note over different chords, the same moment in another reality (arranger.py).
+MOODS["mystery"] = {
+    "label": "Mystery",
+    "hint": "Awe at a vast question: Lydian's floating raised 4th, the bright II chord over a held "
+            "tonic, and major chords a third apart (C, E, A♭) like other worlds. Chorus 2 brings back "
+            "the chorus melody note for note over new chords: the same moment in another reality.",
+    "scale": "lydian", "tempo": 80, "time": "4/4",
+    "form": ("intro", "verse", "chorus", "verse2", "chorus2", "ending"),  # Chorus 2 is the point
+    "reharmonize": True,
+    "progressions": {
+        "lydian": {  # numerals count against major: in C, II = D (the F#), III = E, bVI = Ab, bVII = Bb
+            "basic": {
+                "intro":  ["I II I II", "I III I II", "I bVI I II"],
+                "verse":  ["I II iii II", "I vii II vi", "I III vi II", "I II V vi"],
+                "chorus": ["I III bVI bVII", "vi III bVI II", "bVI bVII I III", "vi II bVI bVII"],
+                "ending": ["bVI bVII I:2", "II bVI I:2", "III bVI I:2"],
+            },
+            "rich": {
+                "intro":  ["Imaj7#11 IIadd9 Imaj7#11 IIadd9", "Imaj9 bVImaj7 Imaj9 IIadd9",
+                           "Isus2 II7 iii7 IIadd9"],
+                "verse":  ["Imaj7 IIadd9 iii7 II7", "Imaj7#11 vii7 IIadd9 vi7", "Imaj9 III7 vi7 II7",
+                           "Imaj7 IIadd9 Vmaj7 iii7"],
+                "chorus": ["Imaj7 III7sus4:0.5 III7:0.5 bVImaj7 bVIIadd9", "vi7 III7 bVImaj7 IIadd9",
+                           "bVImaj7 bVIIadd9 Imaj7 III7sus4", "iii7 bVImaj7 bIIImaj7 IIsus2"],
+                "ending": ["bVImaj7 bVIIadd9 Imaj7#11:2", "IIadd9 bVImaj7 Imaj9:2", "III7sus4 bVImaj7 Imaj7#11:2"],
+            },
+        },
+        "major": {  # the same worlds, with the Lydian II borrowed into major
+            "basic": {
+                "intro":  ["I II IV I", "I bVI I II", "I III IV II"],
+                "verse":  ["I II IV II", "I III vi IV", "I vi II IV", "I iii II V"],
+                "chorus": ["IV III bVI bVII", "vi III bVI II", "bVI bVII I III", "vi IV bVI bVII"],
+                "ending": ["bVI bVII I:2", "IV bVI I:2", "III bVI I:2"],
+            },
+            "rich": {
+                "intro":  ["Imaj7#11 IIadd9 Imaj7#11 IIadd9", "Imaj9 bVImaj7 Imaj9 IVmaj7"],
+                "verse":  ["Imaj7 IIadd9 IVmaj7 II7", "Imaj7#11 III7 vi7 IVmaj7", "Imaj9 vi7 IIadd9 IVmaj7#11",
+                           "Imaj7 iii7 IIadd9 V7sus4"],
+                "chorus": ["IVmaj7#11 III7sus4 bVImaj7 IIsus2", "vi7 III7 bVImaj7 bVIIadd9",
+                           "bVImaj7 bVIIadd9 Imaj7 III7sus4"],
+                "ending": ["bVImaj7 bVIIadd9 Imaj7#11:2", "IVmaj7#11 bVImaj7 Imaj9:2", "III7sus4 bVImaj7 Imaj7#11:2"],
+            },
+        },
+        "minor": {  # wonder rather than sorrow: the Dorian IV, major VI and III, and a major home at the end
+            "basic": {
+                "intro":  ["i IV i IV", "i VI III IV"],
+                "verse":  ["i IV VI IV", "i III VII IV", "i VI III VII", "i IV III VII"],
+                "chorus": ["VI III VII IV", "III VII VI IV", "VI IV III VII"],
+                "ending": ["VI VII I:2", "IV VII i:2", "VI III I:2"],
+            },
+            "rich": {
+                "intro":  ["i9 IVadd9 i9 IVadd9", "i7 VImaj7 IIImaj7 IV7"],
+                "verse":  ["i9 IV7 VImaj7 IVadd9", "i7 IIImaj7 VIIadd9 IV7", "i9 VImaj7 IIImaj7 VIIadd9",
+                           "i7 IVadd9 IIImaj7 VII7sus4"],
+                "chorus": ["VImaj7 IIImaj7 VIIadd9 IV7", "IIImaj7 VIIadd9 VImaj7 IV9", "VImaj7 IVadd9 IIImaj7 VII7sus4"],
+                "ending": ["VImaj7 VIIadd9 Iadd9:2", "IV9 VImaj7 Iadd9:2", "IIImaj7 VII7sus4 Imaj7:2"],
+            },
+        },
+    },
+    # Verse 2 never swaps in or out the chord an answer comes home from (II in Lydian, V in major
+    # and minor), so the answer keeps its shape.
+    "substitutions": {
+        "lydian": {"iii": ["vi"], "vi": ["iii"], "vii": ["iii"], "III": ["bVI"], "V": ["iii"],
+                   "iii7": ["vi7"], "vi7": ["iii7"], "vii7": ["iii7"], "III7": ["bVImaj7"], "Vmaj7": ["iii7"],
+                   "IIadd9": ["vii7"]},
+        "major": {"II": ["vi"], "IV": ["vi"], "iii": ["vi"], "vi": ["iii"], "III": ["bVI"],
+                  "IIadd9": ["vi7"], "IVmaj7": ["vi7"], "iii7": ["vi7"], "vi7": ["iii7"], "III7": ["bVImaj7"],
+                  "IVmaj7#11": ["vi7"]},
+        "minor": {"IV": ["VI"], "VI": ["III", "IV"], "III": ["VI"], "IV7": ["VImaj7"], "VImaj7": ["IIImaj7", "IV7"],
+                  "IIImaj7": ["VImaj7"], "VIIadd9": ["v7"], "IVadd9": ["VImaj7"]},
+    },
+    # Chorus 2's other worlds: chords it may put under the chorus melody (by key family; see arranger.py).
+    "reharm_pool": {
+        "major": {"basic": ["bVI", "bIII", "III", "VI", "bVII", "bII", "II", "iii", "vi", "vii", "V", "IV", "iv",
+                            "ii", "I", "Isus2", "IIsus4", "Vsus4", "bVIIsus2", "bVIsus2", "IVsus2"],
+                  "rich": ["bVImaj7", "bIIImaj7", "bVIIadd9", "III7", "III7sus4", "VI7", "IIadd9", "II7", "IIsus4",
+                           "iii7", "vi7", "vii7", "Vmaj7", "Vsus4", "bIImaj7", "IVmaj7#11", "IVmaj7", "IVadd9",
+                           "iv7", "ii7", "Imaj7", "Iadd9", "bVIIsus2", "bVIsus2"]},
+        "minor": {"basic": ["VI", "III", "VII", "IV", "I", "bII", "v", "iv", "ii", "isus2", "VIsus2", "IVsus2",
+                            "VIIsus4", "vsus4"],
+                  "rich": ["VImaj7", "IIImaj7", "VIIadd9", "IV7", "IVadd9", "Iadd9", "bIImaj7", "v7", "iv7",
+                           "VII7sus4", "ii7", "i9", "VIsus2", "IVsus2", "IIIadd9"]},
+    },
+    "melody": MelodyStyle(
+        density={"A": "sparse", "B": ("medium",), "H": "medium", "C": "sparse"},
+        shapes={"A": "rise", "B": "arch", "H": "rise", "C": "arch"},  # looking up
+        step_weights=(0.06, 0.34, 0.26, 0.22, 0.12),  # more 4ths and 5ths: wide, open leaps
+        register_shift=3, velocity_shift=-8, gate=0.98, hook_repeat=0.4,
+    ),
+    "chord_velocity": -8,
+    "bass": "pedal",     # the tonic held under the intro and verses: the one constant
+    "riff_program": 27,  # GM 28: Electric Guitar (clean)
+    "drums": "orbit",
 }
 
 MOOD_IDS = tuple(MOODS)

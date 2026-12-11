@@ -4,6 +4,8 @@ from __future__ import annotations
 import json
 import math
 
+from .moods import MOODS
+
 EPS = 1e-6
 
 
@@ -42,7 +44,11 @@ def chord_sheet(song) -> str:
     for sec in song.sections:
         first = int(round(sec.start / bar_q)) + 1
         nbars = int(math.ceil(sec.bars - EPS))
-        lines.append(f"[{sec.label}]  bars {first}-{first + nbars - 1}")
+        note = ""
+        if (sec.kind == "chorus2" and MOODS[song.mood].get("reharmonize")
+                and any(s.kind == "chorus" for s in song.sections)):
+            note = "  (the Chorus melody, note for note, over new chords)"
+        lines.append(f"[{sec.label}]  bars {first}-{first + nbars - 1}{note}")
         cells = []
         for b in range(nbars):
             bs = sec.start + b * bar_q
